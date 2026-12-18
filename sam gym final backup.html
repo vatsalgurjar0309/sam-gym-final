@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAM GYM – Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ============================================================
+   SAM GYM – Management System
+   Single-file app: HTML + CSS + Vanilla JS
+   ============================================================ */
+
+/* ---------- Design System / Variables ---------- */
+:root{
+  --primary:#16A34A;
+  --primary-dark:#15803D;
+  --primary-light:#E8F5EC;
+  --dark:#111827;
+  --sidebar:#111827;
+  --sidebar-hover:#1F2937;
+  --sidebar-active:#16A34A;
+  --bg:#F5F7FA;
+  --card:#FFFFFF;
+  --text:#111827;
+  --text-secondary:#6B7280;
+  --text-muted:#9CA3AF;
+  --border:#E5E7EB;
+  --border-light:#F3F4F6;
+  --warning:#F59E0B;
+  --warning-light:#FEF3C7;
+  --danger:#EF4444;
+  --danger-light:#FEE2E2;2
+  --success:#16A34A;
+  --success-light:#DCFCE7;
+  --info:#3B82F6;
+  --info-light:#DBEAFE;
+  --shadow-sm:0 1px 2px rgba(17,24,39,.05);
+  --shadow:0 1px 3px rgba(17,24,39,.08),0 1px 2px rgba(17,24,39,.04);
+  --shadow-md:0 4px 6px -1px rgba(17,24,39,.08),0 2px 4px -2px rgba(17,24,39,.04);
+  --shadow-lg:0 10px 25px -3px rgba(17,24,39,.10),0 4px 6px -2px rgba(17,24,39,.05);
+  --radius-sm:6px;
+  --radius:10px;
+  --radius-lg:14px;
+  --radius-xl:18px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:inherit;text-decoration:none}
+
+/* ---------- App Layout ---------- */
+.app{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  width:248px;
+  background:var(--sidebar);
+  color:#E5E7EB;
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  top:0;left:0;bottom:0;
+  z-index:200;
+  transition:transform .25s ease;
+}
+.sidebar-header{
+  padding:22px 20px 20px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.sidebar-logo{
+  width:42px;height:42px;border-radius:10px;
+  background:var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:18px;flex-shrink:0;
+  box-shadow:0 4px 10px rgba(22,163,74,.35);
+}
+.sidebar-brand .name{font-size:16px;font-weight:700;color:#fff;letter-spacing:.2px}
+.sidebar-brand .sub{font-size:11px;color:#9CA3AF;font-weight:500;letter-spacing:.4px;text-transform:uppercase}
+
+.nav{flex:1;padding:14px 12px;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.6px;padding:10px 12px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 12px;border-radius:8px;
+  color:#CBD5E1;font-size:13.5px;font-weight:500;
+  width:100%;text-align:left;margin-bottom:2px;
+  transition:background .15s,color .15s;
+}
+.nav-item i{width:18px;text-align:center;font-size:15px}
+.nav-item:hover{background:var(--sidebar-hover);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.3)}
+.nav-item.active i{color:#fff}
+
+.sidebar-footer{
+  padding:14px 12px;border-top:1px solid rgba(255,255,255,.07);
+}
+.owner-card{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:6px;
+}
+.owner-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#16A34A,#15803D);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:14px;flex-shrink:0;
+}
+.owner-info .o-name{font-size:13px;font-weight:600;color:#fff}
+.owner-info .o-role{font-size:11px;color:#9CA3AF}
+.logout-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:8px;width:100%;
+  color:#CBD5E1;font-size:13px;font-weight:500;text-align:left;
+  transition:background .15s,color .15s;
+}
+.logout-btn:hover{background:rgba(239,68,68,.15);color:#FCA5A5}
+
+/* ---------- Main ---------- */
+.main{
+  flex:1;margin-left:248px;
+  display:flex;flex-direction:column;min-width:0;
+}
+.topbar{
+  height:62px;background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;position:sticky;top:0;z-index:100;
+}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.menu-toggle{display:none;font-size:18px;color:var(--text-secondary);padding:6px;border-radius:6px}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-date{font-size:12.5px;color:var(--text-secondary);font-weight:500}
+.topbar-date i{color:var(--primary);margin-right:6px}
+
+/* Sync indicator */
+.sync-indicator{
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:500;color:var(--text-secondary);
+  padding:5px 10px;border-radius:20px;border:1px solid var(--border);
+  transition:all .3s;
+}
+.sync-indicator.syncing{color:var(--info);border-color:var(--info-light);background:var(--info-light)}
+.sync-indicator.synced{color:var(--success);border-color:var(--success-light);background:var(--success-light)}
+.sync-indicator.error{color:var(--danger);border-color:var(--danger-light);background:var(--danger-light)}
+.sync-indicator i{font-size:11px}
+.sync-indicator.syncing i{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* API Config Banner */
+.api-config-banner{
+  background:var(--warning-light);border:1px solid var(--warning);border-radius:var(--radius);
+  padding:14px 18px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px;
+}
+.api-config-banner i{color:var(--warning);font-size:18px;flex-shrink:0;margin-top:1px}
+.api-config-banner .acb-title{font-weight:600;font-size:14px;margin-bottom:3px}
+.api-config-banner .acb-desc{font-size:12.5px;color:var(--text-secondary);line-height:1.5}
+.api-config-banner.hidden{display:none}
+
+/* Loading overlay */
+.loading-overlay{
+  position:fixed;inset:0;background:rgba(255,255,255,.8);backdrop-filter:blur(2px);
+  z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+.loading-overlay.hidden{display:none}
+.loading-spinner{
+  width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--primary);
+  border-radius:50%;animation:spin .7s linear infinite;
+}
+.loading-overlay .lt{font-size:14px;font-weight:600;color:var(--text)}
+.loading-overlay .ls{font-size:12px;color:var(--text-secondary)}
+
+/* Inline loading row */
+.loading-row td{text-align:center;padding:28px;color:var(--text-secondary);font-size:13px}
+.loading-row td i{animation:spin .7s linear infinite;margin-right:7px;color:var(--info)}
+
+/* Migration panel */
+.migration-panel{
+  background:var(--info-light);border:1px solid var(--info);border-radius:var(--radius);
+  padding:16px 20px;margin-bottom:20px;
+}
+.migration-panel .mp-title{font-weight:700;font-size:14px;color:var(--info);margin-bottom:6px}
+.migration-panel .mp-desc{font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5}
+.migration-panel .mp-actions{display:flex;gap:10px;flex-wrap:wrap}
+.migration-panel.hidden{display:none}
+
+.content{padding:26px;flex:1;max-width:1400px;width:100%;margin:0 auto}
+
+.page{display:none}
+.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.page-head p{font-size:13px;color:var(--text-secondary);margin-top:3px}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 15px;border-radius:8px;font-size:13px;font-weight:600;
+  background:var(--card);color:var(--text);border:1px solid var(--border);
+  transition:all .15s;white-space:nowrap;
+}
+.btn:hover{background:var(--border-light)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover:not(:disabled){background:var(--primary-dark);border-color:var(--primary-dark)}
+.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-danger:hover:not(:disabled){background:#DC2626;border-color:#DC2626}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-secondary)}
+.btn-ghost:hover{background:var(--border-light);color:var(--text)}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn-icon{
+  width:32px;height:32px;padding:0;border-radius:7px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid transparent;color:var(--text-secondary);
+  transition:all .15s;
+}
+.btn-icon:hover{background:var(--border-light);color:var(--text)}
+.btn-icon.view:hover{color:var(--info);background:var(--info-light)}
+.btn-icon.edit:hover{color:var(--warning);background:var(--warning-light)}
+.btn-icon.delete:hover{color:var(--danger);background:var(--danger-light)}
+.btn-icon.remind:hover{color:#25D366;background:#E8F8EE}
+
+/* ---------- Stat Cards ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border-radius:var(--radius-lg);padding:20px;
+  box-shadow:var(--shadow);border:1px solid var(--border-light);
+  display:flex;align-items:flex-start;gap:14px;
+}
+.stat-icon{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.stat-icon.green{background:var(--primary-light);color:var(--primary)}
+.stat-icon.blue{background:var(--info-light);color:var(--info)}
+.stat-icon.amber{background:var(--warning-light);color:var(--warning)}
+.stat-icon.red{background:var(--danger-light);color:var(--danger)}
+.stat-body .stat-label{font-size:12px;color:var(--text-secondary);font-weight:500}
+.stat-body .stat-value{font-size:26px;font-weight:700;color:var(--text);line-height:1.1;margin:3px 0 2px;letter-spacing:-.5px}
+.stat-body .stat-sub{font-size:11px;color:var(--text-muted);font-weight:500}
+
+/* ---------- Cards / Panels ---------- */
+.panel{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);border:1px solid var(--border-light);margin-bottom:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border-light);gap:12px;flex-wrap:wrap}
+.panel-head h2{font-size:15px;font-weight:600;color:var(--text)}
+.panel-head .sub{font-size:12px;color:var(--text-secondary);font-weight:400;margin-top:2px}
+.panel-body{padding:18px 20px}
+
+/* ---------- Badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;line-height:1.4}
+.badge-active{background:var(--success-light);color:var(--success)}
+.badge-soon{background:var(--warning-light);color:#B45309}
+.badge-expired{background:var(--danger-light);color:var(--danger)}
+.badge-paid{background:var(--success-light);color:var(--success)}
+.badge-pending{background:var(--warning-light);color:#B45309}
+.badge-partial{background:var(--info-light);color:var(--info)}
+.badge-inactive{background:#F3F4F6;color:var(--text-secondary)}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow-x:auto;width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  text-align:left;padding:11px 14px;font-size:11px;font-weight:600;
+  color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px;
+  background:var(--border-light);white-space:nowrap;
+}
+thead th:first-child{border-top-left-radius:8px;border-bottom-left-radius:8px}
+thead th:last-child{border-top-right-radius:8px;border-bottom-right-radius:8px}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border-light);color:var(--text);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--border-light)}
+.m-id{font-family:monospace;font-size:12px;color:var(--text-secondary)}
+.member-cell{display:flex;align-items:center;gap:9px}
+.member-mini{width:30px;height:30px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex-shrink:0}
+.amount{font-weight:600;color:var(--text)}
+.amount.pending{color:var(--danger)}
+.actions{display:flex;gap:2px;white-space:nowrap}
+
+/* ---------- Toolbar ---------- */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .search{position:relative;flex:1;min-width:180px;max-width:320px}
+.toolbar .search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px}
+.toolbar .search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);outline:none;transition:border .15s,box-shadow .15s}
+.toolbar .search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.toolbar select,.toolbar .sort-select{
+  padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);outline:none;cursor:pointer;font-size:13px;
+}
+.toolbar select:focus{border-color:var(--primary)}
+.count-pill{font-size:12px;color:var(--text-secondary);font-weight:500;margin-left:auto;background:var(--border-light);padding:5px 11px;border-radius:20px}
+
+/* ---------- Forms / Modals ---------- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(17,24,39,.5);backdrop-filter:blur(2px);
+  z-index:300;display:none;align-items:flex-start;justify-content:center;
+  padding:30px 16px;overflow-y:auto;
+}
+.modal-overlay.show{display:flex;animation:fade .2s ease}
+.modal{
+  background:var(--card);border-radius:var(--radius-xl);width:100%;max-width:620px;
+  box-shadow:var(--shadow-lg);margin:auto;
+}
+.modal-lg{max-width:760px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border-light)}
+.modal-head h3{font-size:17px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:16px;transition:all .15s}
+.modal-close:hover{background:var(--border-light);color:var(--text)}
+.modal-body{padding:20px 22px;max-height:65vh;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--border-light)}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--text)}
+.field label .req{color:var(--danger)}
+.field input,.field select,.field textarea{
+  padding:9px 11px;border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;transition:border .15s,box-shadow .15s;background:var(--card);
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.field textarea{resize:vertical;min-height:64px}
+.field .hint{font-size:11px;color:var(--text-muted)}
+.field .err{font-size:11px;color:var(--danger);display:none}
+.field.invalid input,.field.invalid select{border-color:var(--danger)}
+.field.invalid .err{display:block}
+.form-section-title{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border-light)}
+.form-section-title:first-child{margin-top:0}
+
+/* ---------- View Member ---------- */
+.view-profile{text-align:center;padding-bottom:16px;border-bottom:1px solid var(--border-light);margin-bottom:16px}
+.view-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#16A34A,#15803D);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin:0 auto 10px}
+.view-name{font-size:18px;font-weight:700}
+.view-meta{font-size:12.5px;color:var(--text-secondary);margin-top:3px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.detail-item .dl{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.detail-item .dv{font-size:13.5px;color:var(--text);font-weight:500;margin-top:2px}
+.history-list{margin-top:10px}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.history-item:last-child{border-bottom:none}
+.history-item .hi-left{display:flex;flex-direction:column;gap:2px}
+.history-item .hi-title{font-weight:600}
+.history-item .hi-sub{font-size:11.5px;color:var(--text-secondary)}
+
+/* ---------- Plan Cards ---------- */
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.plan-card{background:var(--card);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);position:relative;transition:transform .15s,box-shadow .15s}
+.plan-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.plan-card .plan-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.plan-card .plan-icon{width:40px;height:40px;border-radius:10px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:17px}
+.plan-card .plan-name{font-size:16px;font-weight:700;margin-bottom:2px}
+.plan-card .plan-duration{font-size:12px;color:var(--text-secondary)}
+.plan-card .plan-price{font-size:24px;font-weight:700;color:var(--text);margin:10px 0 14px}
+.plan-card .plan-price .cur{font-size:15px;color:var(--text-secondary);font-weight:600}
+.plan-actions{display:flex;gap:8px;align-items:center}
+.plan-status{position:absolute;top:16px;right:16px}
+
+/* ---------- Reminder List ---------- */
+.reminder-section{margin-bottom:20px}
+.reminder-empty{text-align:center;padding:30px;color:var(--text-muted);font-size:13px}
+.reminder-empty i{font-size:28px;margin-bottom:8px;display:block;color:var(--border)}
+
+/* ---------- Toast ---------- */
+.toast-container{position:fixed;top:18px;right:18px;z-index:400;display:flex;flex-direction:column;gap:10px}
+.toast{
+  background:var(--card);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:11px;
+  box-shadow:var(--shadow-lg);min-width:260px;max-width:360px;border-left:4px solid var(--primary);
+  animation:slideIn .25s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.toast.success{border-left-color:var(--success)}
+.toast.error{border-left-color:var(--danger)}
+.toast.info{border-left-color:var(--info)}
+.toast.warning{border-left-color:var(--warning)}
+.toast .ti{font-size:17px}
+.toast.success .ti{color:var(--success)}
+.toast.error .ti{color:var(--danger)}
+.toast.info .ti{color:var(--info)}
+.toast.warning .ti{color:var(--warning)}
+.toast .tm{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+.toast .tx{font-size:11.5px;color:var(--text-secondary)}
+
+/* ---------- Confirm Dialog ---------- */
+.confirm-icon{width:52px;height:52px;border-radius:50%;background:var(--danger-light);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 14px}
+.confirm-text{text-align:center;font-size:14px;color:var(--text-secondary);line-height:1.5}
+.confirm-text strong{color:var(--text)}
+
+/* ---------- WhatsApp Preview ---------- */
+.wa-preview{background:#ECE5DD;border-radius:10px;padding:14px 16px;font-size:13px;color:#303030;line-height:1.55;white-space:pre-wrap;font-family:'Inter',sans-serif;border:1px solid #D9CBA9}
+.wa-template-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.wa-tpl{border:1px solid var(--border);border-radius:9px;padding:11px 13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px}
+.wa-tpl:hover{border-color:var(--primary);background:var(--primary-light)}
+.wa-tpl.selected{border-color:var(--primary);background:var(--primary-light)}
+.wa-tpl .wa-tpl-ico{width:32px;height:32px;border-radius:8px;background:#E8F8EE;color:#25D366;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.wa-tpl .wa-tpl-info .t{font-size:13px;font-weight:600}
+.wa-tpl .wa-tpl-info .d{font-size:11.5px;color:var(--text-secondary)}
+.wa-number{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin-bottom:12px;background:var(--border-light);padding:8px 12px;border-radius:8px}
+.wa-number i{color:#25D366}
+
+/* ---------- Settings ---------- */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.template-field textarea{min-height:110px;font-family:'Inter',sans-serif}
+
+/* ---------- Empty states ---------- */
+.empty{padding:40px 20px;text-align:center;color:var(--text-muted)}
+.empty i{font-size:34px;margin-bottom:10px;display:block;color:var(--border)}
+.empty .et{font-size:14px;font-weight:600;color:var(--text-secondary)}
+.empty .es{font-size:12.5px;margin-top:3px}
+
+/* ---------- Two-column layout ---------- */
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+
+/* ---------- Backdrop for mobile sidebar ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:150;display:none}
+.backdrop.show{display:block}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#9CA3AF}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1024px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .cols-2{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .menu-toggle{display:inline-flex}
+  .content{padding:18px 16px}
+  .form-grid{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .stat-card{padding:16px}
+  .stat-body .stat-value{font-size:22px}
+  .page-head h1{font-size:20px}
+  .modal-body{padding:18px 16px}
+}
+@media(max-width:520px){
+  .stats-grid{grid-template-columns:1fr}
+  .toolbar .search{max-width:none}
+  .count-pill{margin-left:0;width:100%;text-align:center}
+}
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="lt" id="loadingText">Loading SAM GYM...</div>
+  <div class="ls" id="loadingSub">Connecting to Google Sheets</div>
+  <button type="button" class="btn" onclick="hideLoading()" style="margin-top:14px;font-size:12px;padding:6px 14px">Skip &amp; Work Offline</button>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div class="app">
+
+  <!-- ---------------- Sidebar ---------------- -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><i class="fas fa-dumbbell"></i></div>
+      <div class="sidebar-brand">
+        <div class="name">SAM GYM</div>
+        <div class="sub">Management System</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Menu</div>
+      <button class="nav-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+      <button class="nav-item" data-page="members"><i class="fas fa-users"></i> Members</button>
+      <button class="nav-item" data-page="payments"><i class="fas fa-money-bill-wave"></i> Payments</button>
+      <button class="nav-item" data-page="plans"><i class="fas fa-clipboard-list"></i> Membership Plans</button>
+      <button class="nav-item" data-page="reminders"><i class="fas fa-bell"></i> Reminders</button>
+      <button class="nav-item" data-page="diet"><i class="fas fa-qrcode"></i> QR &amp; Diet Plans</button>
+      <button class="nav-item" data-page="settings"><i class="fas fa-cog"></i> Settings</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="owner-card">
+        <div class="owner-avatar" id="ownerAvatar">S</div>
+        <div class="owner-info">
+          <div class="o-name" id="ownerName">SAM GYM</div>
+          <div class="o-role">Gym Owner</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ---------------- Main ---------------- -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="sync-indicator" id="syncIndicator">
+          <i class="fas fa-cloud"></i>
+          <span id="syncText">Connected</span>
+        </div>
+        <span class="topbar-date" id="todayDate"><i class="far fa-calendar"></i></span>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- API Config Banner (shown when API URL not set) -->
+      <div class="api-config-banner hidden" id="apiConfigBanner">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <div class="acb-title">Google Sheets API Not Configured</div>
+          <div class="acb-desc">
+            To sync data across devices, configure your Google Apps Script Web App URL in <strong>Settings → Google Sheets Integration</strong>.
+            Until then, the app works with local cache only.
+          </div>
+        </div>
+      </div>
+
+      <!-- Migration Panel (shown when localStorage data detected) -->
+      <div class="migration-panel hidden" id="migrationPanel">
+        <div class="mp-title"><i class="fas fa-database"></i> Local Data Detected</div>
+        <div class="mp-desc">
+          We found existing data in your browser's local storage.
+          Would you like to migrate it to Google Sheets so it's available on all devices?
+          This will only add records that don't already exist in Google Sheets.
+        </div>
+        <div class="mp-actions">
+          <button class="btn btn-primary" onclick="migrateLocalData()"><i class="fas fa-upload"></i> Migrate to Google Sheets</button>
+          <button class="btn" onclick="dismissMigration()"><i class="fas fa-times"></i> Dismiss (keep local data)</button>
+        </div>
+      </div>
+
+      <!-- ============ DASHBOARD PAGE ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Here's what's happening at your gym today.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openMemberModal()"><i class="fas fa-plus"></i> Add New Member</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="cols-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>Upcoming Membership Expirations</h2><div class="sub">Members expiring within 7 days</div></div>
+            </div>
+            <div class="panel-body" style="padding:0">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Member</th><th>Phone</th><th>Expiry</th><th>Days Left</th><th>Action</th></tr></thead>
+                  <tbody id="dashExpiringBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Recent Members</h2><div class="sub">Latest 5 registrations</div></div></div>
+            <div class="panel-body" style="padding:0">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead>
+                  <tbody id="dashRecentBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h2>Recent Payments</h2><div class="sub">Latest transactions</div></div>
+            <button class="btn btn-sm" onclick="navigate('payments')">View all <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="panel-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Transaction ID</th><th>Member</th><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
+                <tbody id="dashPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MEMBERS PAGE ============ -->
+      <section class="page" id="page-members">
+        <div class="page-head">
+          <div><h1>Members</h1><p>Manage all your gym members in one place.</p></div>
+          <button class="btn btn-primary" onclick="openMemberModal()"><i class="fas fa-plus"></i> Add New Member</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search"><i class="fas fa-search"></i><input type="text" id="memberSearch" placeholder="Search by name, phone, ID..." /></div>
+          <select id="memberStatusFilter">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="soon">Expiring Soon</option>
+            <option value="expired">Expired</option>
+          </select>
+          <select id="memberPlanFilter"><option value="">All Plans</option></select>
+          <select class="sort-select" id="memberSort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name">Name A-Z</option>
+            <option value="expiry">Expiry date</option>
+          </select>
+          <span class="count-pill" id="memberCount">0 members</span>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Plan</th><th>Joined</th><th>Expiry</th><th>Payment</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="membersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAYMENTS PAGE ============ -->
+      <section class="page" id="page-payments">
+        <div class="page-head">
+          <div><h1>Payments</h1><p>Track all membership payments and dues.</p></div>
+          <button class="btn btn-primary" onclick="openPaymentModal()"><i class="fas fa-plus"></i> Add New Payment</button>
+        </div>
+
+        <div class="stats-grid" id="payStatsGrid"></div>
+
+        <div class="toolbar">
+          <div class="search"><i class="fas fa-search"></i><input type="text" id="paySearch" placeholder="Search by member, ID..." /></div>
+          <select id="payStatusFilter">
+            <option value="">All Status</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="partial">Partial</option>
+          </select>
+          <input type="date" id="payDateFilter" style="padding:9px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none" />
+          <button class="btn btn-sm" onclick="clearPayFilter()">Clear</button>
+          <span class="count-pill" id="payCount">0 transactions</span>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Transaction ID</th><th>Member</th><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="paymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PLANS PAGE ============ -->
+      <section class="page" id="page-plans">
+        <div class="page-head">
+          <div><h1>Membership Plans</h1><p>Create and manage your membership plans.</p></div>
+          <button class="btn btn-primary" onclick="openPlanModal()"><i class="fas fa-plus"></i> Add New Plan</button>
+        </div>
+        <div class="plans-grid" id="plansGrid"></div>
+      </section>
+
+      <!-- ============ REMINDERS PAGE ============ -->
+      <section class="page" id="page-reminders">
+        <div class="page-head">
+          <div><h1>Reminders</h1><p>Send WhatsApp reminders to members via click-to-chat.</p></div>
+        </div>
+
+        <div class="reminder-section">
+          <div class="panel">
+            <div class="panel-head"><div><h2><i class="fas fa-clock" style="color:var(--warning)"></i> Expiring Soon</h2><div class="sub">Memberships ending within 7 days</div></div></div>
+            <div class="panel-body" style="padding:0">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Member</th><th>Phone</th><th>Expiry</th><th>Days Left</th><th>Action</th></tr></thead>
+                  <tbody id="remindSoonBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reminder-section">
+          <div class="panel">
+            <div class="panel-head"><div><h2><i class="fas fa-user-slash" style="color:var(--danger)"></i> Expired Members</h2><div class="sub">Memberships that have already ended</div></div></div>
+            <div class="panel-body" style="padding:0">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Member</th><th>Phone</th><th>Expired On</th><th>Days Since</th><th>Action</th></tr></thead>
+                  <tbody id="remindExpiredBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h2><i class="fas fa-rupee-sign" style="color:var(--info)"></i> Pending Payments</h2><div class="sub">Members with outstanding dues</div></div></div>
+          <div class="panel-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Member</th><th>Phone</th><th>Total Amount</th><th>Pending</th><th>Action</th></tr></thead>
+                <tbody id="remindPendingBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ QR & DIET PLANS PAGE ============ -->
+      <section class="page" id="page-diet">
+        <div class="page-head">
+          <div><h1>QR Intake &amp; Diet Plans</h1><p>Members scan the QR code to fill your Google Form; responses sync from Google Sheets and can be edited here.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="syncDietBtn" onclick="syncDietResponses()"><i class="fas fa-sync"></i> Sync Form Responses</button>
+            <button class="btn" onclick="openIntakePreview()"><i class="fas fa-external-link-alt"></i> Open Form</button>
+            <button class="btn btn-primary" onclick="printQrPoster()"><i class="fas fa-print"></i> Print Gym QR Poster</button>
+          </div>
+        </div>
+
+        <!-- QR Studio Card -->
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-head">
+            <h2><i class="fas fa-qrcode" style="color:var(--primary)"></i> Member QR Code Studio</h2>
+            <span class="badge badge-green" id="qrStatusBadge">Ready</span>
+          </div>
+          <div class="panel-body" style="display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;background:#F9FAFB;border:1px solid var(--border-light);border-radius:12px">
+              <div id="qrCodeBox" style="width:168px;height:168px;display:flex;align-items:center;justify-content:center;background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border)"></div>
+              <div style="font-size:11px;color:var(--text-muted);text-align:center">Scan with any phone camera</div>
+            </div>
+            <div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label style="font-size:12px;font-weight:600;color:var(--text-secondary)">Google Form URL (or Intake Page URL) <span style="font-weight:400;color:var(--text-muted)">(Paste your Google Form link here, e.g. https://forms.gle/... or https://docs.google.com/forms/...)</span></label>
+                <div style="display:flex;gap:8px;margin-top:4px">
+                  <input type="url" id="intakeBaseUrlInput" placeholder="https://docs.google.com/forms/d/e/.../viewform" style="flex:1" />
+                  <button class="btn btn-primary" onclick="saveIntakeBaseUrl()"><i class="fas fa-save"></i> Save</button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label style="font-size:12px;font-weight:600;color:var(--text-secondary)">QR Code Target Link</label>
+                <div style="display:flex;gap:8px;margin-top:4px">
+                  <input type="text" id="qrFullUrlPreview" readonly style="flex:1;background:#F9FAFB;font-size:12px;color:var(--text-secondary)" />
+                  <button class="btn" onclick="copyQrUrl()"><i class="fas fa-copy"></i> Copy</button>
+                </div>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-secondary);background:#F0FDF4;border:1px solid #BBF7D0;padding:10px 12px;border-radius:8px">
+                <i class="fas fa-circle-info" style="color:var(--primary)"></i>
+                <strong>How it works:</strong> Paste your Google Form link above and print the QR poster. When members submit the form, responses save to your Google Sheet, appear below automatically with a calculated Veg/Non-Veg diet plan, and you can edit any response or send the plan on WhatsApp.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Strip -->
+        <div class="stats" id="dietStats" style="margin-bottom:18px"></div>
+
+        <!-- Submissions Table -->
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search"><i class="fas fa-search"></i><input type="text" id="dietSearch" placeholder="Search by name, phone, or ID..." oninput="renderDietProfiles()" /></div>
+            <select id="dietPrefFilter" onchange="renderDietProfiles()">
+              <option value="">All Diet Types</option>
+              <option value="Veg">Veg</option>
+              <option value="Eggetarian">Eggetarian</option>
+              <option value="Non-Veg">Non-Veg</option>
+            </select>
+            <select id="dietStatusFilter" onchange="renderDietProfiles()">
+              <option value="">All Status</option>
+              <option value="Pending">Pending Admission</option>
+              <option value="Converted">Admitted Member</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Member</th>
+                  <th>Body Stats &amp; BMI</th>
+                  <th>Goal</th>
+                  <th>Diet Pref</th>
+                  <th>Daily Target</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dietProfilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS PAGE ============ -->
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div><h1>Settings</h1><p>Configure your gym details and preferences.</p></div>
+        </div>
+
+        <!-- Google Sheets Integration -->
+        <div class="panel">
+          <div class="panel-head"><h2><i class="fas fa-cloud" style="color:var(--info)"></i> Google Sheets Integration</h2></div>
+          <div class="panel-body">
+            <div class="field full" style="margin-bottom:12px">
+              <label>Google Apps Script Web App URL <span class="req">*</span></label>
+              <input type="url" id="setApiUrl" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec" />
+              <div class="hint">Paste the URL from: Deploy → Manage deployments → Web App URL</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <button class="btn btn-primary" onclick="saveApiUrl()"><i class="fas fa-save"></i> Save & Test Connection</button>
+              <button class="btn" onclick="testConnection()"><i class="fas fa-plug"></i> Test Connection</button>
+              <button class="btn" onclick="syncNow()"><i class="fas fa-sync"></i> Sync Now</button>
+            </div>
+            <p id="apiUrlStatus" style="font-size:12px;color:var(--text-secondary)"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Gym Information</h2></div>
+          <div class="panel-body">
+            <div class="settings-grid">
+              <div class="field"><label>Gym Name</label><input type="text" id="setGymName" /></div>
+              <div class="field"><label>Gym Owner Name</label><input type="text" id="setOwnerName" /></div>
+              <div class="field"><label>Gym Contact Number</label><input type="text" id="setContact" /></div>
+              <div class="field"><label>Gym Address</label><input type="text" id="setAddress" /></div>
+              <div class="field"><label>Default Country Code</label><input type="text" id="setCountryCode" placeholder="91" /></div>
+              <div class="field"><label>Default Expiry Reminder Days</label><input type="number" id="setReminderDays" value="7" min="1" max="30" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>WhatsApp Message Templates</h2></div>
+          <div class="panel-body">
+            <div class="settings-grid">
+              <div class="field template-field">
+                <label>Expiry Reminder</label>
+                <textarea id="tplExpiry"></textarea>
+              </div>
+              <div class="field template-field">
+                <label>Expired Reminder</label>
+                <textarea id="tplExpired"></textarea>
+              </div>
+              <div class="field template-field full">
+                <label>Payment Reminder</label>
+                <textarea id="tplPayment"></textarea>
+              </div>
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Data Management</h2></div>
+          <div class="panel-body">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-danger" onclick="confirmClearAll()"><i class="fas fa-trash"></i> Clear All Local Cache</button>
+            </div>
+            <p style="margin-top:12px;font-size:12px;color:var(--text-secondary)">
+              Clears the local browser cache. Data in Google Sheets is preserved.
+              The page will reload fresh from Google Sheets.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Member Add/Edit Modal -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3 id="memberModalTitle">Add New Member</h3>
+      <button class="modal-close" onclick="closeModal('memberModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="memberForm" onsubmit="saveMember(event)">
+        <input type="hidden" id="mId" />
+        <div class="form-section-title">Personal Details</div>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="mName" required />
+            <span class="err">Full name is required</span>
+          </div>
+          <div class="field">
+            <label>Mobile Number (with country code) <span class="req">*</span></label>
+            <input type="text" id="mPhone" placeholder="919876543210 or 9876543210" required />
+            <span class="err">Enter a valid mobile number</span>
+          </div>
+          <div class="field">
+            <label>Email (optional)</label>
+            <input type="email" id="mEmail" />
+            <span class="err">Enter a valid email</span>
+          </div>
+          <div class="field">
+            <label>Gender (optional)</label>
+            <select id="mGender">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Joining Date <span class="req">*</span></label>
+            <input type="date" id="mJoinDate" required />
+            <span class="err">Joining date is required</span>
+          </div>
+        </div>
+
+        <div class="form-section-title">Membership Details</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Membership Plan <span class="req">*</span></label>
+            <select id="mPlan" required onchange="onPlanChange()"></select>
+          </div>
+          <div class="field">
+            <label>Membership Start Date <span class="req">*</span></label>
+            <input type="date" id="mStartDate" required onchange="calcExpiry()" />
+            <span class="err">Start date is required</span>
+          </div>
+          <div class="field">
+            <label>Membership Duration (months)</label>
+            <input type="number" id="mDuration" min="1" value="1" onchange="calcExpiry()" />
+          </div>
+          <div class="field">
+            <label>Membership Expiry Date <span class="req">*</span></label>
+            <input type="date" id="mExpiry" required />
+            <span class="err">Expiry date is required</span>
+          </div>
+        </div>
+
+        <div class="form-section-title">Payment Details</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Total Membership Amount (₹)</label>
+            <input type="number" id="mTotal" min="0" value="0" oninput="updatePaymentStatus()" />
+          </div>
+          <div class="field">
+            <label>Amount Paid (₹)</label>
+            <input type="number" id="mPaid" min="0" value="0" oninput="updatePaymentStatus()" />
+          </div>
+          <div class="field">
+            <label>Payment Status</label>
+            <select id="mPayStatus">
+              <option value="paid">Paid</option>
+              <option value="partial">Partial</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Additional Notes</label>
+            <textarea id="mNotes" placeholder="Any notes about this member..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('memberModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveMemberBtn" onclick="saveMember(event)"><i class="fas fa-save"></i> Save Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Member Modal -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3>Member Profile</h3>
+      <button class="modal-close" onclick="closeModal('viewModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="viewBody"></div>
+  </div>
+</div>
+
+<!-- Payment Add/Edit Modal -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="paymentModalTitle">Add New Payment</h3>
+      <button class="modal-close" onclick="closeModal('paymentModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="paymentForm" onsubmit="savePayment(event)">
+        <input type="hidden" id="pId" />
+        <div class="form-grid">
+          <div class="field full">
+            <label>Select Member <span class="req">*</span></label>
+            <select id="pMember" required></select>
+            <span class="err">Select a member</span>
+          </div>
+          <div class="field">
+            <label>Payment Amount (₹) <span class="req">*</span></label>
+            <input type="number" id="pAmount" min="1" required />
+            <span class="err">Enter a valid amount</span>
+          </div>
+          <div class="field">
+            <label>Payment Date <span class="req">*</span></label>
+            <input type="date" id="pDate" required />
+            <span class="err">Payment date is required</span>
+          </div>
+          <div class="field">
+            <label>Payment Method</label>
+            <select id="pMethod">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Payment Status</label>
+            <select id="pStatus">
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="partial">Partial</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Notes</label>
+            <textarea id="pNotes" placeholder="Optional notes..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn btn-primary" id="savePaymentBtn" onclick="savePayment(event)"><i class="fas fa-save"></i> Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Diet Profile Edit Modal -->
+<div class="modal-overlay" id="dietEditModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Edit Member Response &amp; Diet</h3>
+      <button class="modal-close" onclick="closeModal('dietEditModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="dietEditForm" onsubmit="saveDietEdit(event)">
+        <input type="hidden" id="dpId" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="dpName" required />
+          </div>
+          <div class="field">
+            <label>Phone <span class="req">*</span></label>
+            <input type="tel" id="dpPhone" required />
+          </div>
+          <div class="field">
+            <label>Age (Years) <span class="req">*</span></label>
+            <input type="number" id="dpAge" min="12" max="90" required />
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="dpGender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Height (cm) <span class="req">*</span></label>
+            <input type="number" id="dpHeight" min="100" max="240" step="0.5" required />
+          </div>
+          <div class="field">
+            <label>Weight (kg) <span class="req">*</span></label>
+            <input type="number" id="dpWeight" min="25" max="250" step="0.1" required />
+          </div>
+          <div class="field">
+            <label>Activity Level</label>
+            <select id="dpActivity">
+              <option value="sedentary">Sedentary</option>
+              <option value="light">Lightly Active</option>
+              <option value="moderate">Moderately Active</option>
+              <option value="very">Very Active</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Fitness Goal</label>
+            <select id="dpGoal">
+              <option value="Fat Loss">Fat Loss</option>
+              <option value="Muscle Gain">Muscle Gain</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Strength">Strength</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Diet Preference</label>
+            <select id="dpDietPref">
+              <option value="Veg">Veg</option>
+              <option value="Eggetarian">Eggetarian</option>
+              <option value="Non-Veg">Non-Veg</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="dpStatus">
+              <option value="Pending">Pending Admission</option>
+              <option value="Converted">Admitted Member</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Allergies / Notes</label>
+            <textarea id="dpAllergies" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot" style="padding:16px 0 0;border-top:1px solid var(--border-light);margin-top:16px">
+          <button type="button" class="btn" onclick="closeModal('dietEditModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveDietEditBtn"><i class="fas fa-save"></i> Save &amp; Recalculate Diet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Plan Add/Edit Modal -->
+<div class="modal-overlay" id="planModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="planModalTitle">Add Membership Plan</h3>
+      <button class="modal-close" onclick="closeModal('planModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="planForm" onsubmit="savePlan(event)">
+        <input type="hidden" id="plId" />
+        <div class="form-grid">
+          <div class="field full">
+            <label>Plan Name <span class="req">*</span></label>
+            <input type="text" id="plName" required />
+            <span class="err">Plan name is required</span>
+          </div>
+          <div class="field">
+            <label>Duration (months) <span class="req">*</span></label>
+            <input type="number" id="plDuration" min="1" required />
+            <span class="err">Enter duration</span>
+          </div>
+          <div class="field">
+            <label>Price (₹) <span class="req">*</span></label>
+            <input type="number" id="plPrice" min="0" required />
+            <span class="err">Enter price</span>
+          </div>
+          <div class="field full">
+            <label>Status</label>
+            <select id="plActive"><option value="true">Active</option><option value="false">Inactive</option></select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('planModal')">Cancel</button>
+      <button class="btn btn-primary" id="savePlanBtn" onclick="savePlan(event)"><i class="fas fa-save"></i> Save Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-body" style="padding:26px 22px">
+      <div class="confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <div class="confirm-text" id="confirmText"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Reminder Modal -->
+<div class="modal-overlay" id="whatsappModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>WhatsApp Reminder</h3>
+      <button class="modal-close" onclick="closeModal('whatsappModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="wa-number" id="waNumber"></div>
+      <div class="wa-template-list" id="waTemplateList"></div>
+      <div class="form-section-title" style="margin-top:14px">Message Preview</div>
+      <div class="wa-preview" id="waPreview"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('whatsappModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="openWhatsApp()" style="background:#25D366;border-color:#25D366"><i class="fab fa-whatsapp"></i> Open WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   SAM GYM – Application Logic with Google Sheets Integration
+   ============================================================ */
+
+// ─── CONFIGURATION ────────────────────────────────────────────────────────────
+// The API URL is stored in localStorage so the owner sets it once per device.
+var API_URL = localStorage.getItem('samgym_api_url') || '';
+
+// Cache keys
+var CACHE_KEYS = {
+  members:  'samgym_cache_members',
+  payments: 'samgym_cache_payments',
+  plans:        'samgym_cache_plans',
+  settings:     'samgym_cache_settings',
+  dietProfiles: 'samgym_cache_diet_profiles',
+  intakeUrl:    'samgym_intake_base_url',
+  apiUrl:       'samgym_api_url',
+  migrated: 'samgym_migrated',
+  // Legacy keys from old localStorage-based version
+  legacyMembers:  'samgym_members',
+  legacyPayments: 'samgym_payments',
+  legacyPlans:    'samgym_plans',
+  legacySettings: 'samgym_settings'
+};
+
+// In-memory store (populated from API, falls back to cache)
+var STORE = {
+  members:      [],
+  payments:     [],
+  plans:        [],
+  dietProfiles: [],
+  settings:     defaultSettings()
+};
+var _admittingDietId = '';
+
+// Submission guard: prevent double-clicks
+var _saving = false;
+
+// ─── DEFAULT SETTINGS ─────────────────────────────────────────────────────────
+function defaultSettings(){
+  return {
+    gymName:'SAM GYM', ownerName:'Gym Owner', contact:'', address:'',
+    countryCode:'91', reminderDays:7,
+    templates:{
+      expiry:'Hello {name}!\n\nYour SAM GYM membership is expiring on {expiry_date}.\n\nPlease renew your membership to continue your fitness journey.\n\nThank you!\nSAM GYM',
+      expired:'Hello {name}!\n\nYour SAM GYM membership has expired.\n\nWe would love to have you continue your fitness journey with us.\n\nPlease contact us for membership renewal.\n\nThank you!\nSAM GYM',
+      payment:'Hello {name}!\n\nThis is a friendly reminder regarding your pending payment of \u20b9{amount} at SAM GYM.\n\nPlease complete your payment at your convenience.\n\nThank you!\nSAM GYM'
+    }
+  };
+}
+
+// ─── CACHE HELPERS ────────────────────────────────────────────────────────────
+function cacheGet(key){ try{ return JSON.parse(localStorage.getItem(key)) || null; }catch(e){ return null; } }
+function cacheSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+function cacheClear(key){ localStorage.removeItem(key); }
+
+function saveToCache(){ cacheSet(CACHE_KEYS.members, STORE.members); cacheSet(CACHE_KEYS.payments, STORE.payments); cacheSet(CACHE_KEYS.plans, STORE.plans); cacheSet(CACHE_KEYS.settings, STORE.settings); cacheSet(CACHE_KEYS.dietProfiles, STORE.dietProfiles); }
+function loadFromCache(){
+  STORE.members      = cacheGet(CACHE_KEYS.members)      || [];
+  STORE.payments     = cacheGet(CACHE_KEYS.payments)     || [];
+  STORE.plans        = cacheGet(CACHE_KEYS.plans)        || [];
+  STORE.dietProfiles = cacheGet(CACHE_KEYS.dietProfiles) || [];
+  STORE.settings     = cacheGet(CACHE_KEYS.settings)     || defaultSettings();
+}
+
+// ─── SYNC INDICATOR ───────────────────────────────────────────────────────────
+function setSyncState(state, text){
+  var el = document.getElementById('syncIndicator');
+  var txt = document.getElementById('syncText');
+  el.className = 'sync-indicator ' + (state || '');
+  var icons = { syncing:'fa-sync', synced:'fa-cloud-check', error:'fa-cloud-xmark', '':'fa-cloud' };
+  el.innerHTML = '<i class="fas ' + (icons[state]||'fa-cloud') + '"></i><span id="syncText">' + text + '</span>';
+}
+
+// ─── API LAYER ────────────────────────────────────────────────────────────────
+function apiCall(action, body){
+  return new Promise(function(resolve, reject){
+    if(!API_URL){
+      reject(new Error('API URL not configured. Please set it in Settings.'));
+      return;
+    }
+    var url = API_URL + '?action=' + encodeURIComponent(action);
+    var options = { method:'GET' };
+
+    if(body){
+      options.method = 'POST';
+      options.body = JSON.stringify(body);
+      // No Content-Type header needed for Apps Script (avoid CORS preflight)
+    }
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 30000) : null;
+    if(controller) options.signal = controller.signal;
+
+    // No-cors mode is NOT suitable because we need to read the response.
+    // Apps Script deployed as "Anyone" (even anonymous) works with fetch normally.
+    fetch(url, options)
+      .then(function(r){
+        if(timer) clearTimeout(timer);
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(data){
+        if(data && data.success === false) reject(new Error(data.error || 'API error'));
+        else resolve(data);
+      })
+      .catch(function(err){
+        if(timer) clearTimeout(timer);
+        if(err && err.name === 'AbortError'){
+          reject(new Error('Request timed out (30s). Check your Apps Script deployment or try again.'));
+        } else {
+          reject(err);
+        }
+      });
+  });
+}
+
+// ─── FETCH ALL DATA FROM API ──────────────────────────────────────────────────
+function fetchAll(){
+  setSyncState('syncing','Syncing...');
+  return Promise.all([
+    apiCall('getMembers'),
+    apiCall('getPayments'),
+    apiCall('getPlans'),
+    apiCall('getSettings'),
+    apiCall('getDietProfiles').catch(function(){ return { data: STORE.dietProfiles || [] }; })
+  ]).then(function(results){
+    STORE.members      = results[0].data || [];
+    STORE.payments     = results[1].data || [];
+    STORE.plans        = results[2].data || [];
+    STORE.settings     = results[3].data || defaultSettings();
+    STORE.dietProfiles = results[4].data || [];
+    saveToCache();
+    setSyncState('synced','Synced');
+    setTimeout(function(){ setSyncState('','Connected'); }, 3000);
+  }).catch(function(err){
+    setSyncState('error','Offline');
+    toast('Unable to connect to Google Sheets', 'error', 'Working with cached data. Check your internet connection.');
+    console.error('fetchAll error:', err);
+  });
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function genId(prefix, list, padLen){
+  var max = list.reduce(function(m,x){
+    var n = parseInt(String(x.id).replace(/\D/g,''),10);
+    return isNaN(n) ? m : Math.max(m, n);
+  }, 0);
+  return prefix + String(max+1).padStart(padLen,'0');
+}
+
+function formatCurrency(n){
+  n = Number(n) || 0;
+  return '\u20b9' + n.toLocaleString('en-IN');
+}
+
+function formatDate(str){
+  if(!str) return '-';
+  var d = new Date(str + 'T00:00:00');
+  if(isNaN(d)) return str;
+  var dd = String(d.getDate()).padStart(2,'0');
+  var mm = String(d.getMonth()+1).padStart(2,'0');
+  return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+function todayStr(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().split('T')[0]; }
+
+function daysBetween(a, b){
+  var d1 = new Date(a + 'T00:00:00'), d2 = new Date(b + 'T00:00:00');
+  return Math.round((d2 - d1) / 86400000);
+}
+
+function membershipStatus(member){
+  var today2 = todayStr();
+  var diff = daysBetween(today2, member.expiry);
+  var rd = Number(STORE.settings.reminderDays) || 7;
+  if(diff < 0) return 'expired';
+  if(diff <= rd) return 'soon';
+  return 'active';
+}
+
+function statusBadge(status){
+  if(status === 'active') return '<span class="badge badge-active"><i class="fas fa-check-circle"></i> Active</span>';
+  if(status === 'soon') return '<span class="badge badge-soon"><i class="fas fa-clock"></i> Expiring Soon</span>';
+  if(status === 'expired') return '<span class="badge badge-expired"><i class="fas fa-times-circle"></i> Expired</span>';
+  return '';
+}
+function payStatusBadge(s){
+  if(s==='paid') return '<span class="badge badge-paid">Paid</span>';
+  if(s==='pending') return '<span class="badge badge-pending">Pending</span>';
+  if(s==='partial') return '<span class="badge badge-partial">Partial</span>';
+  return s;
+}
+
+function initials(name){
+  return (name||'?').split(' ').map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase();
+}
+
+function normalizePhone(phone){
+  var p = String(phone||'').replace(/\D/g,'');
+  var cc = STORE.settings.countryCode || '91';
+  if(p.length === 10) p = cc + p;
+  if(p.length === 11 && p[0]==='0') p = cc + p.slice(1);
+  return p;
+}
+
+function getPendingAmount(member){
+  var total = Number(member.total)||0;
+  var paid  = Number(member.paid)||0;
+  return Math.max(0, total - paid);
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg, type, sub){
+  type = type || 'success'; sub = sub || '';
+  var c = document.getElementById('toastContainer');
+  var icons = { success:'fa-check-circle', error:'fa-times-circle', info:'fa-info-circle', warning:'fa-exclamation-triangle' };
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = '<i class="fas '+icons[type]+' ti"></i><div><div class="tm">'+msg+'</div>'+(sub?'<div class="tx">'+sub+'</div>':'')+'</div>';
+  c.appendChild(el);
+  setTimeout(function(){ el.style.opacity='0'; el.style.transform='translateX(30px)'; setTimeout(function(){ el.remove(); },250); }, 4000);
+}
+
+// ─── MODAL HELPERS ────────────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click', function(e){ if(e.target === o) o.classList.remove('show'); });
+});
+
+function confirmDialog(text, onOk){
+  document.getElementById('confirmText').innerHTML = text;
+  var btn = document.getElementById('confirmOkBtn');
+  btn.onclick = function(){ onOk(); closeModal('confirmModal'); };
+  openModal('confirmModal');
+}
+
+function setButtonLoading(btnId, loading, text){
+  var btn = document.getElementById(btnId);
+  if(!btn) return;
+  btn.disabled = loading;
+  if(loading) btn.innerHTML = '<i class="fas fa-sync" style="animation:spin .7s linear infinite"></i> ' + (text||'Saving...');
+}
+
+// ─── MEMBER MANAGEMENT ────────────────────────────────────────────────────────
+function openMemberModal(id){
+  document.getElementById('memberForm').reset();
+  document.getElementById('mId').value = '';
+  loadPlanOptions('mPlan');
+  document.getElementById('mJoinDate').value = todayStr();
+  document.getElementById('mStartDate').value = todayStr();
+  document.getElementById('mDuration').value = 1;
+  calcExpiry();
+  document.getElementById('memberModalTitle').textContent = 'Add New Member';
+  document.getElementById('saveMemberBtn').innerHTML = '<i class="fas fa-save"></i> Save Member';
+  document.getElementById('saveMemberBtn').disabled = false;
+  if(id) populateMember(id);
+  clearFormErrors('memberForm');
+  openModal('memberModal');
+}
+
+function loadPlanOptions(selectId){
+  var sel = document.getElementById(selectId);
+  var plans = STORE.plans.filter(function(p){ return p.active === true || p.active === 'true'; });
+  if(selectId === 'mPlan'){
+    sel.innerHTML = plans.map(function(p){ return '<option value="'+p.id+'" data-duration="'+p.duration+'" data-price="'+p.price+'">'+p.name+' ('+p.duration+'mo, '+formatCurrency(p.price)+')</option>'; }).join('') +
+      '<option value="custom">Custom</option>';
+  } else {
+    sel.innerHTML = '<option value="">Select Member</option>' +
+      STORE.members.map(function(m){ return '<option value="'+m.id+'">'+m.name+' ('+m.id+')</option>'; }).join('');
+  }
+}
+
+function onPlanChange(){
+  var sel = document.getElementById('mPlan');
+  var opt = sel.options[sel.selectedIndex];
+  if(sel.value === 'custom'){ return; }
+  document.getElementById('mDuration').value = opt.dataset.duration || 1;
+  if(Number(document.getElementById('mTotal').value)===0){
+    document.getElementById('mTotal').value = opt.dataset.price || 0;
+  }
+  calcExpiry();
+}
+
+function calcExpiry(){
+  var start = document.getElementById('mStartDate').value;
+  var dur = parseInt(document.getElementById('mDuration').value,10) || 1;
+  if(!start) return;
+  var d = new Date(start + 'T00:00:00');
+  d.setMonth(d.getMonth() + dur);
+  document.getElementById('mExpiry').value = d.toISOString().split('T')[0];
+}
+
+function updatePaymentStatus(){
+  var total = Number(document.getElementById('mTotal').value)||0;
+  var paid  = Number(document.getElementById('mPaid').value)||0;
+  var sel   = document.getElementById('mPayStatus');
+  if(paid <= 0) sel.value = 'pending';
+  else if(paid < total) sel.value = 'partial';
+  else sel.value = 'paid';
+}
+
+function populateMember(id){
+  var m = STORE.members.find(function(x){ return x.id===id; });
+  if(!m) return;
+  loadPlanOptions('mPlan');
+  document.getElementById('mId').value = m.id;
+  document.getElementById('mName').value = m.name;
+  document.getElementById('mPhone').value = m.phone;
+  document.getElementById('mEmail').value = m.email||'';
+  document.getElementById('mGender').value = m.gender||'';
+  document.getElementById('mJoinDate').value = m.joinDate;
+  document.getElementById('mPlan').value = m.plan || 'custom';
+  document.getElementById('mStartDate').value = m.startDate;
+  document.getElementById('mDuration').value = m.duration;
+  document.getElementById('mExpiry').value = m.expiry;
+  document.getElementById('mTotal').value = m.total;
+  document.getElementById('mPaid').value = m.paid;
+  document.getElementById('mPayStatus').value = m.payStatus;
+  document.getElementById('mNotes').value = m.notes||'';
+  document.getElementById('memberModalTitle').textContent = 'Edit Member';
+}
+
+function clearFormErrors(formId){
+  document.querySelectorAll('#'+formId+' .field').forEach(function(f){ f.classList.remove('invalid'); });
+}
+
+function validateField(field, cond){
+  if(!cond) field.classList.add('invalid');
+  return cond;
+}
+
+function saveMember(e){
+  if(e) e.preventDefault();
+  if(_saving) return;
+  clearFormErrors('memberForm');
+  var valid = true;
+  var name = document.getElementById('mName').value.trim();
+  var phone = document.getElementById('mPhone').value.trim();
+  var email = document.getElementById('mEmail').value.trim();
+  var joinDate = document.getElementById('mJoinDate').value;
+  var startDate = document.getElementById('mStartDate').value;
+  var expiry = document.getElementById('mExpiry').value;
+
+  if(!validateField(document.getElementById('mName').closest('.field'), name)) valid=false;
+  var phoneClean = phone.replace(/\D/g,'');
+  if(!validateField(document.getElementById('mPhone').closest('.field'), phoneClean.length>=10)) valid=false;
+  if(email && !validateField(document.getElementById('mEmail').closest('.field'), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) valid=false;
+  if(!validateField(document.getElementById('mJoinDate').closest('.field'), joinDate)) valid=false;
+  if(!validateField(document.getElementById('mStartDate').closest('.field'), startDate)) valid=false;
+  if(!validateField(document.getElementById('mExpiry').closest('.field'), expiry)) valid=false;
+  if(expiry && startDate && new Date(expiry) < new Date(startDate)){
+    toast('Expiry date cannot be before start date','error'); return;
+  }
+  if(!valid){ toast('Please fill all required fields correctly','error'); return; }
+
+  var id = document.getElementById('mId').value;
+  var planSel = document.getElementById('mPlan');
+  var planObj = STORE.plans.find(function(p){ return p.id===planSel.value; });
+  var planName = planSel.value==='custom' ? 'Custom' : (planObj ? planObj.name : 'Custom');
+
+  var data = {
+    name, phone:phoneClean, email, gender:document.getElementById('mGender').value,
+    joinDate, plan:planSel.value, planName,
+    startDate, duration:parseInt(document.getElementById('mDuration').value,10)||1,
+    expiry,
+    total:Number(document.getElementById('mTotal').value)||0,
+    paid:Number(document.getElementById('mPaid').value)||0,
+    payStatus:document.getElementById('mPayStatus').value,
+    notes:document.getElementById('mNotes').value.trim()
+  };
+
+  _saving = true;
+  document.getElementById('saveMemberBtn').disabled = true;
+  document.getElementById('saveMemberBtn').innerHTML = '<i class="fas fa-sync" style="animation:spin .7s linear infinite"></i> Saving...';
+
+  if(id){
+    // UPDATE
+    data.id = id;
+    var existing = STORE.members.find(function(m){ return m.id===id; });
+    data.createdAt = existing ? existing.createdAt : todayStr();
+
+    apiCallWithFallback('updateMember', data)
+      .then(function(){
+        var idx = STORE.members.findIndex(function(m){ return m.id===id; });
+        if(idx>-1) STORE.members[idx] = Object.assign({}, STORE.members[idx], data);
+        saveToCache();
+        toast('Member updated successfully','success');
+        closeModal('memberModal');
+        renderAll();
+      })
+      .catch(function(err){ toast('Failed to update member','error', err.message); })
+      .finally(function(){ _saving=false; resetSaveBtn('saveMemberBtn','<i class="fas fa-save"></i> Save Member'); });
+  } else {
+    // ADD
+    data.id = genId('SGM', STORE.members, 4);
+    data.createdAt = todayStr();
+
+    apiCallWithFallback('addMember', data)
+      .then(function(){
+        STORE.members.push(data);
+        // Auto-create initial payment record if paid > 0
+        if(data.paid > 0){
+          var payData = { id:genId('TRX', STORE.payments,4), memberId:data.id, memberName:data.name, amount:data.paid, date:data.joinDate, method:'Cash', status:data.payStatus, notes:'Initial payment' };
+          return apiCallWithFallback('addPayment', payData).then(function(){
+            STORE.payments.push(payData);
+          });
+        }
+      })
+      .then(function(){
+        if(_admittingDietId){
+          var dpId = _admittingDietId;
+          _admittingDietId = '';
+          var dp = STORE.dietProfiles.find(function(x){ return x.id===dpId; });
+          if(dp){
+            dp.status = 'Converted';
+            dp.memberId = data.id;
+            apiCallWithFallback('updateDietProfile', { id: dpId, status: 'Converted', memberId: data.id }).catch(function(){});
+          }
+        }
+        saveToCache();
+        toast('Member added successfully','success','ID: '+data.id);
+        closeModal('memberModal');
+        renderAll();
+      })
+      .catch(function(err){ toast('Failed to add member','error', err.message); })
+      .finally(function(){ _saving=false; resetSaveBtn('saveMemberBtn','<i class="fas fa-save"></i> Save Member'); });
+  }
+}
+
+function deleteMember(id){
+  var m = STORE.members.find(function(x){ return x.id===id; });
+  if(!m) return;
+  confirmDialog('Are you sure you want to delete <strong>'+m.name+'</strong>? This will also remove their payment records.', function(){
+    setSyncState('syncing','Deleting...');
+    var payIds = STORE.payments.filter(function(p){ return p.memberId===id; }).map(function(p){ return p.id; });
+
+    apiCallWithFallback('deleteMember', { id:id })
+      .then(function(){
+        // Also delete payments from Google Sheets
+        return Promise.all(payIds.map(function(pid){ return apiCallWithFallback('deletePayment',{id:pid}); }));
+      })
+      .then(function(){
+        STORE.members  = STORE.members.filter(function(x){ return x.id!==id; });
+        STORE.payments = STORE.payments.filter(function(p){ return p.memberId!==id; });
+        saveToCache();
+        setSyncState('synced','Synced');
+        setTimeout(function(){ setSyncState('','Connected'); },3000);
+        toast('Member deleted','info');
+        renderAll();
+      })
+      .catch(function(err){ setSyncState('error','Error'); toast('Failed to delete member','error',err.message); });
+  });
+}
+
+function viewMember(id){
+  var m = STORE.members.find(function(x){ return x.id===id; });
+  if(!m) return;
+  var status = membershipStatus(m);
+  var payments = STORE.payments.filter(function(p){ return p.memberId===id; });
+  var pending = getPendingAmount(m);
+
+  document.getElementById('viewBody').innerHTML =
+    '<div class="view-profile">' +
+      '<div class="view-avatar">'+initials(m.name)+'</div>' +
+      '<div class="view-name">'+m.name+'</div>' +
+      '<div class="view-meta">'+m.id+' • '+statusBadge(status)+'</div>' +
+    '</div>' +
+    '<div class="form-section-title">Personal Details</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Phone</div><div class="dv">'+m.phone+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Email</div><div class="dv">'+(m.email||'-')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Gender</div><div class="dv">'+(m.gender||'-')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Joining Date</div><div class="dv">'+formatDate(m.joinDate)+'</div></div>' +
+    '</div>' +
+    '<div class="form-section-title">Membership Details</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Plan</div><div class="dv">'+m.planName+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Duration</div><div class="dv">'+m.duration+' month(s)</div></div>' +
+      '<div class="detail-item"><div class="dl">Start Date</div><div class="dv">'+formatDate(m.startDate)+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Expiry Date</div><div class="dv">'+formatDate(m.expiry)+'</div></div>' +
+    '</div>' +
+    '<div class="form-section-title">Payment Summary</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Total Amount</div><div class="dv">'+formatCurrency(m.total)+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Amount Paid</div><div class="dv">'+formatCurrency(m.paid)+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Pending</div><div class="dv" style="color:var(--danger)">'+formatCurrency(pending)+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Status</div><div class="dv">'+payStatusBadge(m.payStatus)+'</div></div>' +
+    '</div>' +
+    (m.notes?'<div class="form-section-title">Notes</div><div style="font-size:13px;color:var(--text-secondary);background:var(--border-light);padding:12px;border-radius:8px">'+m.notes+'</div>':'') +
+    '<div class="form-section-title">Payment History</div>' +
+    '<div class="history-list">'+(payments.length?payments.map(function(p){ return '<div class="history-item"><div class="hi-left"><span class="hi-title">'+formatCurrency(p.amount)+' • '+p.method+'</span><span class="hi-sub">'+formatDate(p.date)+' • '+p.status+'</span></div>'+payStatusBadge(p.status)+'</div>'; }).join(''):'<div class="reminder-empty"><i class="fas fa-receipt"></i>No payments recorded</div>')+'</div>' +
+    '<div class="modal-foot" style="padding:16px 0 0;border-top:1px solid var(--border-light);margin-top:16px">' +
+      '<button class="btn" onclick="closeModal(\'viewModal\')">Close</button>' +
+      '<button class="btn" onclick="closeModal(\'viewModal\');openMemberModal(\''+m.id+'\')"><i class="fas fa-edit"></i> Edit</button>' +
+      '<button class="btn btn-primary" onclick="openWhatsAppModal(\''+m.id+'\',\''+(status==='expired'?'expired':'expiry')+'\')"><i class="fab fa-whatsapp"></i> WhatsApp</button>' +
+    '</div>';
+  openModal('viewModal');
+}
+
+function renderMembers(){
+  var members = STORE.members;
+  var plans = STORE.plans;
+  var planFilter = document.getElementById('memberPlanFilter');
+  var curPlan = planFilter.value;
+  planFilter.innerHTML = '<option value="">All Plans</option>' + plans.map(function(p){ return '<option value="'+p.id+'">'+p.name+'</option>'; }).join('');
+  planFilter.value = curPlan;
+
+  var q = document.getElementById('memberSearch').value.toLowerCase().trim();
+  var status = document.getElementById('memberStatusFilter').value;
+  var plan = planFilter.value;
+  var sort = document.getElementById('memberSort').value;
+
+  var list = members.filter(function(m){
+    if(q && !(m.name.toLowerCase().includes(q) || String(m.phone).includes(q) || m.id.toLowerCase().includes(q))) return false;
+    if(status && membershipStatus(m) !== status) return false;
+    if(plan && m.plan !== plan) return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if(sort==='newest') return (b.createdAt||b.joinDate||'').localeCompare(a.createdAt||a.joinDate||'');
+    if(sort==='oldest') return (a.createdAt||a.joinDate||'').localeCompare(b.createdAt||b.joinDate||'');
+    if(sort==='name') return a.name.localeCompare(b.name);
+    if(sort==='expiry') return (a.expiry||'').localeCompare(b.expiry||'');
+    return 0;
+  });
+
+  document.getElementById('memberCount').textContent = list.length + ' member' + (list.length!==1?'s':'');
+  var body = document.getElementById('membersBody');
+  if(!list.length){
+    body.innerHTML = '<tr><td colspan="9"><div class="empty"><i class="fas fa-users"></i><div class="et">No members found</div><div class="es">Try adjusting your search or filters</div></div></td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(function(m){
+    var st = membershipStatus(m);
+    return '<tr>' +
+      '<td class="m-id">'+m.id+'</td>' +
+      '<td><div class="member-cell"><div class="member-mini">'+initials(m.name)+'</div>'+m.name+'</div></td>' +
+      '<td>'+m.phone+'</td>' +
+      '<td>'+m.planName+'</td>' +
+      '<td>'+formatDate(m.joinDate)+'</td>' +
+      '<td>'+formatDate(m.expiry)+'</td>' +
+      '<td>'+payStatusBadge(m.payStatus)+'</td>' +
+      '<td>'+statusBadge(st)+'</td>' +
+      '<td><div class="actions">' +
+        '<button class="btn-icon view" title="View" onclick="viewMember(\''+m.id+'\')"><i class="fas fa-eye"></i></button>' +
+        '<button class="btn-icon edit" title="Edit" onclick="openMemberModal(\''+m.id+'\')"><i class="fas fa-edit"></i></button>' +
+        '<button class="btn-icon remind" title="Remind" onclick="openWhatsAppModal(\''+m.id+'\',\''+(st==='expired'?'expired':'expiry')+'\')"><i class="fab fa-whatsapp"></i></button>' +
+        '<button class="btn-icon delete" title="Delete" onclick="deleteMember(\''+m.id+'\')"><i class="fas fa-trash"></i></button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('');
+}
+
+// ─── PAYMENT MANAGEMENT ───────────────────────────────────────────────────────
+function openPaymentModal(id){
+  document.getElementById('paymentForm').reset();
+  document.getElementById('pId').value = '';
+  loadPlanOptions('pMember');
+  document.getElementById('pDate').value = todayStr();
+  document.getElementById('paymentModalTitle').textContent = 'Add New Payment';
+  document.getElementById('savePaymentBtn').innerHTML = '<i class="fas fa-save"></i> Save Payment';
+  document.getElementById('savePaymentBtn').disabled = false;
+  if(id) populatePayment(id);
+  clearFormErrors('paymentForm');
+  openModal('paymentModal');
+}
+
+function populatePayment(id){
+  var p = STORE.payments.find(function(x){ return x.id===id; });
+  if(!p) return;
+  loadPlanOptions('pMember');
+  document.getElementById('pId').value = p.id;
+  document.getElementById('pMember').value = p.memberId;
+  document.getElementById('pAmount').value = p.amount;
+  document.getElementById('pDate').value = p.date;
+  document.getElementById('pMethod').value = p.method;
+  document.getElementById('pStatus').value = p.status;
+  document.getElementById('pNotes').value = p.notes||'';
+  document.getElementById('paymentModalTitle').textContent = 'Edit Payment';
+}
+
+function savePayment(e){
+  if(e) e.preventDefault();
+  if(_saving) return;
+  clearFormErrors('paymentForm');
+  var valid = true;
+  var memberId = document.getElementById('pMember').value;
+  var amount = Number(document.getElementById('pAmount').value)||0;
+  var date = document.getElementById('pDate').value;
+  if(!validateField(document.getElementById('pMember').closest('.field'), memberId)) valid=false;
+  if(!validateField(document.getElementById('pAmount').closest('.field'), amount>0)) valid=false;
+  if(!validateField(document.getElementById('pDate').closest('.field'), date)) valid=false;
+  if(!valid){ toast('Please fill all required fields','error'); return; }
+
+  var member = STORE.members.find(function(m){ return m.id===memberId; });
+  var method = document.getElementById('pMethod').value;
+  var status = document.getElementById('pStatus').value;
+  var notes  = document.getElementById('pNotes').value.trim();
+  var id = document.getElementById('pId').value;
+
+  _saving = true;
+  document.getElementById('savePaymentBtn').disabled = true;
+  document.getElementById('savePaymentBtn').innerHTML = '<i class="fas fa-sync" style="animation:spin .7s linear infinite"></i> Saving...';
+
+  if(id){
+    // UPDATE – do NOT adjust member paid amount (payment amount may have changed)
+    var payData = { id, memberId, memberName:member?member.name:'', amount, date, method, status, notes };
+    apiCallWithFallback('updatePayment', payData)
+      .then(function(){
+        var idx = STORE.payments.findIndex(function(p){ return p.id===id; });
+        if(idx>-1) STORE.payments[idx] = payData;
+        saveToCache();
+        toast('Payment updated','success');
+        closeModal('paymentModal');
+        renderAll();
+      })
+      .catch(function(err){ toast('Failed to update payment','error',err.message); })
+      .finally(function(){ _saving=false; resetSaveBtn('savePaymentBtn','<i class="fas fa-save"></i> Save Payment'); });
+  } else {
+    // ADD NEW
+    var newPay = { id:genId('TRX', STORE.payments, 4), memberId, memberName:member?member.name:'', amount, date, method, status, notes };
+    apiCallWithFallback('addPayment', newPay)
+      .then(function(){
+        STORE.payments.push(newPay);
+        // Update member's paid total if payment is 'paid'
+        if(member && status==='paid'){
+          var updatedMember = Object.assign({}, member, {
+            paid: (Number(member.paid)||0) + amount
+          });
+          updatedMember.payStatus = updatedMember.paid >= updatedMember.total ? 'paid' : 'partial';
+          return apiCallWithFallback('updateMember', updatedMember).then(function(){
+            var idx2 = STORE.members.findIndex(function(m){ return m.id===memberId; });
+            if(idx2>-1) STORE.members[idx2] = updatedMember;
+          });
+        }
+      })
+      .then(function(){
+        saveToCache();
+        toast('Payment recorded','success');
+        closeModal('paymentModal');
+        renderAll();
+      })
+      .catch(function(err){ toast('Failed to record payment','error',err.message); })
+      .finally(function(){ _saving=false; resetSaveBtn('savePaymentBtn','<i class="fas fa-save"></i> Save Payment'); });
+  }
+}
+
+function deletePayment(id){
+  confirmDialog('Delete this payment transaction?', function(){
+    apiCallWithFallback('deletePayment', { id:id })
+      .then(function(){
+        STORE.payments = STORE.payments.filter(function(p){ return p.id!==id; });
+        saveToCache();
+        toast('Payment deleted','info');
+        renderAll();
+      })
+      .catch(function(err){ toast('Failed to delete payment','error',err.message); });
+  });
+}
+
+function clearPayFilter(){
+  document.getElementById('paySearch').value='';
+  document.getElementById('payStatusFilter').value='';
+  document.getElementById('payDateFilter').value='';
+  renderPayments();
+}
+
+function renderPayments(){
+  var payments = STORE.payments.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  var q = document.getElementById('paySearch').value.toLowerCase().trim();
+  var status = document.getElementById('payStatusFilter').value;
+  var date = document.getElementById('payDateFilter').value;
+  var list = payments.filter(function(p){
+    if(q && !((p.memberName||'').toLowerCase().includes(q) || (p.id||'').toLowerCase().includes(q) || (p.memberId||'').toLowerCase().includes(q))) return false;
+    if(status && p.status !== status) return false;
+    if(date && p.date !== date) return false;
+    return true;
+  });
+  document.getElementById('payCount').textContent = list.length + ' transaction' + (list.length!==1?'s':'');
+  var body = document.getElementById('paymentsBody');
+  if(!list.length){
+    body.innerHTML = '<tr><td colspan="7"><div class="empty"><i class="fas fa-receipt"></i><div class="et">No payments found</div><div class="es">Record a new payment to get started</div></div></td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(function(p){ return '<tr>' +
+    '<td class="m-id">'+p.id+'</td>' +
+    '<td>'+p.memberName+'</td>' +
+    '<td>'+formatDate(p.date)+'</td>' +
+    '<td class="amount">'+formatCurrency(p.amount)+'</td>' +
+    '<td>'+p.method+'</td>' +
+    '<td>'+payStatusBadge(p.status)+'</td>' +
+    '<td><div class="actions">' +
+      '<button class="btn-icon edit" title="Edit" onclick="openPaymentModal(\''+p.id+'\')"><i class="fas fa-edit"></i></button>' +
+      '<button class="btn-icon delete" title="Delete" onclick="deletePayment(\''+p.id+'\')"><i class="fas fa-trash"></i></button>' +
+    '</div></td></tr>';
+  }).join('');
+
+  var totalRevenue = payments.filter(function(p){ return p.status==='paid'; }).reduce(function(s,p){ return s+Number(p.amount); },0);
+  var pendingAmt = STORE.members.reduce(function(s,m){ return s+getPendingAmount(m); },0);
+  var paidCount = payments.filter(function(p){ return p.status==='paid'; }).length;
+  var pStats = [
+    {label:'Total Revenue', value:formatCurrency(totalRevenue), sub:'From paid transactions', icon:'fa-indian-rupee-sign', cls:'green'},
+    {label:'Total Payments', value:payments.length, sub:'All transactions', icon:'fa-check-double', cls:'blue'},
+    {label:'Pending Amount', value:formatCurrency(pendingAmt), sub:'Outstanding dues', icon:'fa-clock', cls:'amber'},
+    {label:'Completed', value:paidCount, sub:'Paid transactions', icon:'fa-list', cls:'red'}
+  ];
+  document.getElementById('payStatsGrid').innerHTML = pStats.map(function(s){ return '<div class="stat-card"><div class="stat-icon '+s.cls+'"><i class="fas '+s.icon+'"></i></div><div class="stat-body"><div class="stat-label">'+s.label+'</div><div class="stat-value">'+s.value+'</div><div class="stat-sub">'+s.sub+'</div></div></div>'; }).join('');
+}
+
+// ─── MEMBERSHIP PLANS ─────────────────────────────────────────────────────────
+function openPlanModal(id){
+  document.getElementById('planForm').reset();
+  document.getElementById('plId').value='';
+  document.getElementById('plDuration').value=1;
+  document.getElementById('plActive').value='true';
+  document.getElementById('planModalTitle').textContent='Add Membership Plan';
+  document.getElementById('savePlanBtn').innerHTML='<i class="fas fa-save"></i> Save Plan';
+  document.getElementById('savePlanBtn').disabled=false;
+  if(id) populatePlan(id);
+  clearFormErrors('planForm');
+  openModal('planModal');
+}
+
+function populatePlan(id){
+  var p = STORE.plans.find(function(x){ return x.id===id; });
+  if(!p) return;
+  document.getElementById('plId').value=p.id;
+  document.getElementById('plName').value=p.name;
+  document.getElementById('plDuration').value=p.duration;
+  document.getElementById('plPrice').value=p.price;
+  document.getElementById('plActive').value=String(p.active);
+  document.getElementById('planModalTitle').textContent='Edit Membership Plan';
+}
+
+function savePlan(e){
+  if(e) e.preventDefault();
+  if(_saving) return;
+  clearFormErrors('planForm');
+  var valid=true;
+  var name=document.getElementById('plName').value.trim();
+  var duration=parseInt(document.getElementById('plDuration').value,10);
+  var price=Number(document.getElementById('plPrice').value)||0;
+  if(!validateField(document.getElementById('plName').closest('.field'), name)) valid=false;
+  if(!validateField(document.getElementById('plDuration').closest('.field'), duration>0)) valid=false;
+  if(!validateField(document.getElementById('plPrice').closest('.field'), price>=0)) valid=false;
+  if(!valid){ toast('Please fill all fields','error'); return; }
+
+  var active = document.getElementById('plActive').value==='true';
+  var id = document.getElementById('plId').value;
+  var planData = { name, duration, price, active };
+
+  _saving = true;
+  document.getElementById('savePlanBtn').disabled=true;
+  document.getElementById('savePlanBtn').innerHTML='<i class="fas fa-sync" style="animation:spin .7s linear infinite"></i> Saving...';
+
+  if(id){
+    planData.id = id;
+    apiCallWithFallback('updatePlan', planData)
+      .then(function(){
+        var idx = STORE.plans.findIndex(function(p){ return p.id===id; });
+        if(idx>-1) STORE.plans[idx] = Object.assign({}, STORE.plans[idx], planData);
+        saveToCache();
+        toast('Plan updated','success');
+        closeModal('planModal');
+        renderPlans();
+      })
+      .catch(function(err){ toast('Failed to update plan','error',err.message); })
+      .finally(function(){ _saving=false; resetSaveBtn('savePlanBtn','<i class="fas fa-save"></i> Save Plan'); });
+  } else {
+    planData.id = 'plan'+Date.now();
+    apiCallWithFallback('addPlan', planData)
+      .then(function(){
+        STORE.plans.push(planData);
+        saveToCache();
+        toast('Plan added','success');
+        closeModal('planModal');
+        renderPlans();
+      })
+      .catch(function(err){ toast('Failed to add plan','error',err.message); })
+      .finally(function(){ _saving=false; resetSaveBtn('savePlanBtn','<i class="fas fa-save"></i> Save Plan'); });
+  }
+}
+
+function togglePlan(id){
+  var p = STORE.plans.find(function(x){ return x.id===id; });
+  if(!p) return;
+  var updated = Object.assign({}, p, { active: !(p.active===true||p.active==='true') });
+  apiCallWithFallback('updatePlan', updated)
+    .then(function(){
+      var idx = STORE.plans.findIndex(function(x){ return x.id===id; });
+      if(idx>-1) STORE.plans[idx] = updated;
+      saveToCache();
+      renderPlans();
+      toast(updated.active?'Plan activated':'Plan deactivated','info');
+    })
+    .catch(function(err){ toast('Failed to update plan','error',err.message); });
+}
+
+function deletePlan(id){
+  confirmDialog('Delete this membership plan?', function(){
+    apiCallWithFallback('deletePlan', { id:id })
+      .then(function(){
+        STORE.plans = STORE.plans.filter(function(p){ return p.id!==id; });
+        saveToCache();
+        renderPlans();
+        toast('Plan deleted','info');
+      })
+      .catch(function(err){ toast('Failed to delete plan','error',err.message); });
+  });
+}
+
+function renderPlans(){
+  var plans = STORE.plans;
+  var grid = document.getElementById('plansGrid');
+  if(!plans.length){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><i class="fas fa-clipboard-list"></i><div class="et">No plans yet</div><div class="es">Create your first membership plan</div></div>';
+    return;
+  }
+  var icons = {'1':'fa-calendar-day','3':'fa-calendar-week','6':'fa-calendar-alt','12':'fa-calendar'};
+  grid.innerHTML = plans.map(function(p){
+    var isActive = (p.active===true || p.active==='true');
+    return '<div class="plan-card">' +
+      (isActive?'<span class="badge badge-active plan-status">Active</span>':'<span class="badge badge-inactive plan-status">Inactive</span>') +
+      '<div class="plan-top"><div class="plan-icon"><i class="fas '+(icons[String(p.duration)]||'fa-clipboard-list')+'"></i></div></div>' +
+      '<div class="plan-name">'+p.name+'</div>' +
+      '<div class="plan-duration">'+p.duration+' month'+(p.duration!=1?'s':'')+'</div>' +
+      '<div class="plan-price"><span class="cur">\u20b9</span>'+Number(p.price).toLocaleString('en-IN')+'</div>' +
+      '<div class="plan-actions">' +
+        '<button class="btn btn-sm" onclick="openPlanModal(\''+p.id+'\')"><i class="fas fa-edit"></i> Edit</button>' +
+        '<button class="btn btn-sm" onclick="togglePlan(\''+p.id+'\')">'+( isActive?'Deactivate':'Activate')+'</button>' +
+        '<button class="btn-icon delete" onclick="deletePlan(\''+p.id+'\')"><i class="fas fa-trash"></i></button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ─── WHATSAPP INTEGRATION ─────────────────────────────────────────────────────
+var waContext = { memberId:null, templateType:'expiry' };
+
+function buildMessage(type, member){
+  var s = STORE.settings;
+  var tpl = s.templates.expiry;
+  if(type==='expired') tpl = s.templates.expired;
+  if(type==='payment') tpl = s.templates.payment;
+  var pending = getPendingAmount(member);
+  return tpl.replace(/{name}/g, member.name)
+    .replace(/{expiry_date}/g, formatDate(member.expiry))
+    .replace(/{amount}/g, pending.toLocaleString('en-IN'));
+}
+
+function openWhatsAppModal(memberId, type){
+  var member = STORE.members.find(function(m){ return m.id===memberId; });
+  if(!member) return;
+  waContext = { memberId, templateType:type };
+  var phone = normalizePhone(member.phone);
+  document.getElementById('waNumber').innerHTML = '<i class="fab fa-whatsapp"></i> Sending to: <strong>+'+phone+'</strong>';
+  var templates = [
+    { key:'expiry', title:'Membership Expiry', desc:'Expiring soon reminder' },
+    { key:'expired', title:'Membership Expired', desc:'Already expired reminder' },
+    { key:'payment', title:'Payment Reminder', desc:'Pending payment reminder' }
+  ];
+  document.getElementById('waTemplateList').innerHTML = templates.map(function(t){ return '<div class="wa-tpl '+(t.key===type?'selected':'')+'" data-tpl="'+t.key+'" onclick="selectTemplate(\''+t.key+'\')"><div class="wa-tpl-ico"><i class="fab fa-whatsapp"></i></div><div class="wa-tpl-info"><div class="t">'+t.title+'</div><div class="d">'+t.desc+'</div></div></div>'; }).join('');
+  updateWAPreview();
+  openModal('whatsappModal');
+}
+
+function selectTemplate(key){
+  waContext.templateType = key;
+  document.querySelectorAll('.wa-tpl').forEach(function(t){ t.classList.toggle('selected', t.dataset.tpl===key); });
+  updateWAPreview();
+}
+
+function updateWAPreview(){
+  var member = STORE.members.find(function(m){ return m.id===waContext.memberId; });
+  if(!member) return;
+  document.getElementById('waPreview').textContent = buildMessage(waContext.templateType, member);
+}
+
+function openWhatsApp(){
+  var member = STORE.members.find(function(m){ return m.id===waContext.memberId; });
+  if(!member) return;
+  var phone = normalizePhone(member.phone);
+  var msg = buildMessage(waContext.templateType, member);
+  var url = 'https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+  window.open(url, '_blank');
+  closeModal('whatsappModal');
+  toast('WhatsApp opened for manual sending','info','Click Send in WhatsApp to deliver');
+}
+
+// ─── REMINDERS ────────────────────────────────────────────────────────────────
+function renderReminders(){
+  var members = STORE.members;
+  var rd = Number(STORE.settings.reminderDays) || 7;
+  var soon = [], expired = [], pending = [];
+  members.forEach(function(m){
+    var st = membershipStatus(m);
+    if(st==='soon') soon.push(m);
+    if(st==='expired') expired.push(m);
+    if(getPendingAmount(m) > 0) pending.push(m);
+  });
+  function renderRow(m, type, extraCols){ return '<tr><td><div class="member-cell"><div class="member-mini">'+initials(m.name)+'</div>'+m.name+'</div></td><td>'+m.phone+'</td>'+extraCols+'<td><button class="btn btn-sm" style="background:#25D366;color:#fff;border-color:#25D366" onclick="openWhatsAppModal(\''+m.id+'\',\''+type+'\')"><i class="fab fa-whatsapp"></i> Remind</button></td></tr>'; }
+
+  document.getElementById('remindSoonBody').innerHTML = soon.length ? soon.map(function(m){ return renderRow(m,'expiry','<td>'+formatDate(m.expiry)+'</td><td><span class="badge badge-soon">'+daysBetween(todayStr(),m.expiry)+' days</span></td>'); }).join('') : emptyRow(5,'No members expiring soon');
+  document.getElementById('remindExpiredBody').innerHTML = expired.length ? expired.map(function(m){ return renderRow(m,'expired','<td>'+formatDate(m.expiry)+'</td><td><span class="badge badge-expired">'+Math.abs(daysBetween(todayStr(),m.expiry))+' days ago</span></td>'); }).join('') : emptyRow(5,'No expired members');
+  document.getElementById('remindPendingBody').innerHTML = pending.length ? pending.map(function(m){ return renderRow(m,'payment','<td>'+formatCurrency(m.total)+'</td><td><span class="badge badge-pending">'+formatCurrency(getPendingAmount(m))+'</span></td>'); }).join('') : emptyRow(5,'No pending payments');
+}
+
+function emptyRow(colspan, text){ return '<tr><td colspan="'+colspan+'"><div class="empty" style="padding:24px"><i class="fas fa-check-circle" style="color:var(--success)"></i><div class="et">'+text+'</div></div></td></tr>'; }
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  var members = STORE.members;
+  var payments = STORE.payments.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  var active=0, expired=0, soon=0;
+  members.forEach(function(m){ var st=membershipStatus(m); if(st==='active')active++; else if(st==='expired')expired++; else if(st==='soon')soon++; });
+
+  var stats = [
+    {label:'Total Members', value:members.length, sub:'All registered members', icon:'fa-users', cls:'blue'},
+    {label:'Active Members', value:active, sub:'Currently active', icon:'fa-dumbbell', cls:'green'},
+    {label:'Expired Members', value:expired, sub:'Need renewal', icon:'fa-user-slash', cls:'red'},
+    {label:'Expiring Soon', value:soon, sub:'Within '+(STORE.settings.reminderDays||7)+' days', icon:'fa-clock', cls:'amber'}
+  ];
+  document.getElementById('statsGrid').innerHTML = stats.map(function(s){ return '<div class="stat-card"><div class="stat-icon '+s.cls+'"><i class="fas '+s.icon+'"></i></div><div class="stat-body"><div class="stat-label">'+s.label+'</div><div class="stat-value">'+s.value+'</div><div class="stat-sub">'+s.sub+'</div></div></div>'; }).join('');
+
+  var expiring = members.filter(function(m){ return membershipStatus(m)==='soon'; }).sort(function(a,b){ return (a.expiry||'').localeCompare(b.expiry||''); });
+  document.getElementById('dashExpiringBody').innerHTML = expiring.length ? expiring.map(function(m){ return '<tr><td>'+m.name+'</td><td>'+m.phone+'</td><td>'+formatDate(m.expiry)+'</td><td><span class="badge badge-soon">'+daysBetween(todayStr(),m.expiry)+' days</span></td><td><div class="actions"><button class="btn-icon view" onclick="viewMember(\''+m.id+'\')"><i class="fas fa-eye"></i></button><button class="btn-icon remind" onclick="openWhatsAppModal(\''+m.id+'\',\'expiry\')"><i class="fab fa-whatsapp"></i></button></div></td></tr>'; }).join('') : emptyRow(5,'No members expiring soon');
+
+  var recent = members.slice().sort(function(a,b){ return (b.createdAt||b.joinDate||'').localeCompare(a.createdAt||a.joinDate||''); }).slice(0,5);
+  document.getElementById('dashRecentBody').innerHTML = recent.length ? recent.map(function(m){ return '<tr><td>'+m.name+'</td><td>'+m.phone+'</td><td>'+formatDate(m.joinDate)+'</td><td>'+statusBadge(membershipStatus(m))+'</td></tr>'; }).join('') : emptyRow(4,'No members yet');
+
+  document.getElementById('dashPaymentsBody').innerHTML = payments.length ? payments.slice(0,6).map(function(p){ return '<tr><td class="m-id">'+p.id+'</td><td>'+p.memberName+'</td><td>'+formatDate(p.date)+'</td><td class="amount">'+formatCurrency(p.amount)+'</td><td>'+p.method+'</td><td>'+payStatusBadge(p.status)+'</td></tr>'; }).join('') : emptyRow(6,'No payments yet');
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function navigate(page){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('page-'+page).classList.add('active');
+  var navItem = document.querySelector('.nav-item[data-page="'+page+'"]');
+  if(navItem) navItem.classList.add('active');
+  var titles = { dashboard:'Dashboard', members:'Members', payments:'Payments', plans:'Membership Plans', reminders:'Reminders', diet:'QR & Diet Plans', settings:'Settings' };
+  document.getElementById('topbarTitle').textContent = titles[page] || page;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('show');
+  if(page==='dashboard') renderDashboard();
+  if(page==='members') renderMembers();
+  if(page==='payments') renderPayments();
+  if(page==='plans') renderPlans();
+  if(page==='reminders') renderReminders();
+  if(page==='diet'){ renderQrStudio(); renderDietProfiles(); }
+  if(page==='settings') loadSettingsForm();
+  window.scrollTo(0,0);
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+function loadSettingsForm(){
+  var s = STORE.settings;
+  document.getElementById('setApiUrl').value = API_URL || '';
+  document.getElementById('setGymName').value = s.gymName||'';
+  document.getElementById('setOwnerName').value = s.ownerName||'';
+  document.getElementById('setContact').value = s.contact||'';
+  document.getElementById('setAddress').value = s.address||'';
+  document.getElementById('setCountryCode').value = s.countryCode||'91';
+  document.getElementById('setReminderDays').value = s.reminderDays||7;
+  document.getElementById('tplExpiry').value = s.templates.expiry;
+  document.getElementById('tplExpired').value = s.templates.expired;
+  document.getElementById('tplPayment').value = s.templates.payment;
+  updateOwnerProfile();
+  checkApiUrlStatus();
+}
+
+function saveApiUrl(){
+  var url = document.getElementById('setApiUrl').value.trim();
+  if(!url){ toast('Please enter the API URL','error'); return; }
+  if(!url.startsWith('https://script.google.com')){ toast('URL must start with https://script.google.com','error'); return; }
+  API_URL = url;
+  localStorage.setItem(CACHE_KEYS.apiUrl, url);
+  document.getElementById('apiConfigBanner').classList.add('hidden');
+  testConnection();
+}
+
+function testConnection(){
+  if(!API_URL){ toast('API URL not set. Please save it first.','warning'); return; }
+  setSyncState('syncing','Testing...');
+  apiCall('ping')
+    .then(function(r){
+      setSyncState('synced','Connected');
+      document.getElementById('apiUrlStatus').innerHTML = '<span style="color:var(--success)"><i class="fas fa-check-circle"></i> Connection successful: '+r.message+'</span>';
+      toast('Connection successful!','success','Google Sheets API is reachable.');
+      setTimeout(function(){ setSyncState('','Connected'); }, 4000);
+    })
+    .catch(function(err){
+      setSyncState('error','Error');
+      document.getElementById('apiUrlStatus').innerHTML = '<span style="color:var(--danger)"><i class="fas fa-times-circle"></i> Connection failed: '+err.message+'</span>';
+      toast('Connection failed','error',err.message+'. Check your API URL and deployment settings.');
+    });
+}
+
+function syncNow(){
+  if(!API_URL){ toast('API URL not configured','warning'); return; }
+  fetchAll().then(function(){ renderAll(); toast('Data synced from Google Sheets','success'); });
+}
+
+function checkApiUrlStatus(){
+  if(!API_URL){
+    document.getElementById('apiConfigBanner').classList.remove('hidden');
+    document.getElementById('apiUrlStatus').innerHTML = '<span style="color:var(--warning)"><i class="fas fa-exclamation-triangle"></i> API URL not configured. Data is stored locally only.</span>';
+  } else {
+    document.getElementById('apiConfigBanner').classList.add('hidden');
+    document.getElementById('apiUrlStatus').innerHTML = '<span style="color:var(--success)"><i class="fas fa-check-circle"></i> API URL configured: '+API_URL.substring(0,60)+'...</span>';
+  }
+}
+
+function saveSettings(){
+  var s = STORE.settings;
+  s.gymName      = document.getElementById('setGymName').value.trim() || 'SAM GYM';
+  s.ownerName    = document.getElementById('setOwnerName').value.trim();
+  s.contact      = document.getElementById('setContact').value.trim();
+  s.address      = document.getElementById('setAddress').value.trim();
+  s.countryCode  = document.getElementById('setCountryCode').value.trim() || '91';
+  s.reminderDays = parseInt(document.getElementById('setReminderDays').value,10) || 7;
+  s.templates    = s.templates || {};
+  s.templates.expiry  = document.getElementById('tplExpiry').value;
+  s.templates.expired = document.getElementById('tplExpired').value;
+  s.templates.payment = document.getElementById('tplPayment').value;
+
+  STORE.settings = s;
+  saveToCache();
+
+  apiCallWithFallback('updateSettings', s)
+    .then(function(){ toast('Settings saved to Google Sheets','success'); })
+    .catch(function(){ toast('Settings saved locally (offline mode)','warning'); });
+
+  updateOwnerProfile();
+  renderAll();
+}
+
+function updateOwnerProfile(){
+  var s = STORE.settings;
+  document.querySelector('.sidebar-brand .name').textContent = s.gymName || 'SAM GYM';
+  document.getElementById('ownerName').textContent = s.ownerName || 'Gym Owner';
+  document.getElementById('ownerAvatar').textContent = (s.ownerName||s.gymName||'S').charAt(0).toUpperCase();
+}
+
+function confirmClearAll(){
+  confirmDialog('Clear all local cache? Data in Google Sheets will be preserved. The page will reload fresh.', function(){
+    Object.values(CACHE_KEYS).forEach(function(k){ localStorage.removeItem(k); });
+    location.reload();
+  });
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────────────────────────
+function renderAll(){
+  renderDashboard();
+  renderMembers();
+  renderPayments();
+  renderPlans();
+  renderReminders();
+  renderDietProfiles();
+  updateOwnerProfile();
+}
+
+// ─── API WITH FALLBACK ────────────────────────────────────────────────────────
+// If API is unavailable, still update STORE in memory but warn the user.
+function apiCallWithFallback(action, body){
+  if(!API_URL){
+    // No API configured: work offline silently
+    return Promise.resolve({ success:true, offline:true });
+  }
+  setSyncState('syncing','Saving...');
+  return apiCall(action, body)
+    .then(function(r){
+      setSyncState('synced','Saved');
+      setTimeout(function(){ setSyncState('','Connected'); },3000);
+      return r;
+    })
+    .catch(function(err){
+      setSyncState('error','Offline');
+      // Re-throw so callers can display the error
+      throw new Error('Could not reach Google Sheets: ' + err.message);
+    });
+}
+
+function resetSaveBtn(btnId, html){
+  var btn = document.getElementById(btnId);
+  if(btn){ btn.disabled=false; btn.innerHTML=html; }
+}
+
+// ─── MIGRATION ────────────────────────────────────────────────────────────────
+function checkLegacyData(){
+  // Look for data from the old localStorage-only version
+  var hasLegacy = localStorage.getItem(CACHE_KEYS.legacyMembers) ||
+                  localStorage.getItem(CACHE_KEYS.legacyPlans)   ||
+                  localStorage.getItem(CACHE_KEYS.legacyPayments);
+  var alreadyMigrated = localStorage.getItem(CACHE_KEYS.migrated);
+
+  if(hasLegacy && !alreadyMigrated && API_URL){
+    document.getElementById('migrationPanel').classList.remove('hidden');
+  }
+}
+
+function migrateLocalData(){
+  var legacyMembers  = cacheGet(CACHE_KEYS.legacyMembers)  || [];
+  var legacyPayments = cacheGet(CACHE_KEYS.legacyPayments) || [];
+  var legacyPlans    = cacheGet(CACHE_KEYS.legacyPlans)    || [];
+  var legacySettings = cacheGet(CACHE_KEYS.legacySettings) || null;
+
+  if(!legacyMembers.length && !legacyPayments.length && !legacyPlans.length){
+    toast('No legacy data found to migrate','info');
+    document.getElementById('migrationPanel').classList.add('hidden');
+    return;
+  }
+
+  var payload = {
+    members:  legacyMembers,
+    payments: legacyPayments,
+    plans:    legacyPlans
+  };
+  if(legacySettings) payload.settings = legacySettings;
+
+  setSyncState('syncing','Migrating...');
+  toast('Migrating data to Google Sheets...','info','Please wait');
+
+  apiCall('migrateData', payload)
+    .then(function(r){
+      var d = r.data || {};
+      toast('Migration complete!','success','Members: '+d.members+' | Payments: '+d.payments+' | Plans: '+d.plans);
+      localStorage.setItem(CACHE_KEYS.migrated, '1');
+      document.getElementById('migrationPanel').classList.add('hidden');
+      setSyncState('synced','Migrated');
+      return fetchAll();
+    })
+    .then(function(){ renderAll(); })
+    .catch(function(err){
+      setSyncState('error','Error');
+      toast('Migration failed','error', err.message);
+    });
+}
+
+function dismissMigration(){
+  document.getElementById('migrationPanel').classList.add('hidden');
+  localStorage.setItem(CACHE_KEYS.migrated,'dismissed');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function showLoading(text, sub){
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  document.getElementById('loadingText').textContent = text || 'Loading...';
+  document.getElementById('loadingSub').textContent  = sub  || '';
+}
+function hideLoading(){ document.getElementById('loadingOverlay').classList.add('hidden'); }
+
+function init(){
+  try {
+  showLoading('Loading SAM GYM...', API_URL ? 'Fetching from Google Sheets' : 'Working with local cache');
+
+  // Load from local cache first (instant render)
+  loadFromCache();
+
+  // Nav bindings
+  document.querySelectorAll('.nav-item').forEach(function(btn){
+    btn.addEventListener('click', function(){ navigate(btn.dataset.page); });
+  });
+
+  // Mobile menu
+  document.getElementById('menuToggle').addEventListener('click', function(){
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('backdrop').classList.toggle('show');
+  });
+  document.getElementById('backdrop').addEventListener('click', function(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('show');
+  });
+
+  // Logout
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    confirmDialog('Log out of the dashboard?', function(){ toast('Logged out','info'); });
+  });
+
+  // Filters
+  ['memberSearch','memberStatusFilter','memberPlanFilter','memberSort'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', renderMembers);
+  });
+  ['paySearch','payStatusFilter','payDateFilter'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', renderPayments);
+  });
+
+  // Today date
+  document.getElementById('todayDate').innerHTML = '<i class="far fa-calendar"></i> ' + formatDate(todayStr());
+
+  // Initial render from cache
+  renderAll();
+
+  // If API is configured, fetch fresh data from Google Sheets
+  if(API_URL){
+    fetchAll()
+      .then(function(){
+        renderAll();
+        checkLegacyData();
+      })
+      .catch(function(){
+        // fetchAll already shows error toast and sets sync indicator
+        checkLegacyData();
+      })
+      .finally(function(){ hideLoading(); });
+  } else {
+    // No API configured
+    document.getElementById('apiConfigBanner').classList.remove('hidden');
+    setSyncState('error','No API');
+    hideLoading();
+    // If no cache data at all, show hint
+    if(!STORE.members.length && !STORE.plans.length){
+      toast('Welcome to SAM GYM!','info','Configure Google Sheets in Settings to get started.');
+    }
+  }
+
+  updateOwnerProfile();
+  } catch(err) {
+    console.error('Init error:', err);
+    hideLoading();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+// ─── QR STUDIO & DIET PROFILES ────────────────────────────────────────────────
+function getDefaultIntakeBaseUrl(){
+  var saved = localStorage.getItem(CACHE_KEYS.intakeUrl) || '';
+  if(saved) return saved;
+  if(window.location.protocol === 'http:' || window.location.protocol === 'https:'){
+    return window.location.href.replace(/[^\/?#]+(\?.*)?(#.*)?$/, 'intake.html');
+  }
+  return 'intake.html';
+}
+
+function buildIntakeUrl(){
+  var base = getDefaultIntakeBaseUrl();
+  if(base.indexOf('docs.google.com/forms') > -1 || base.indexOf('forms.gle') > -1){
+    return base;
+  }
+  var sep = base.indexOf('?') > -1 ? '&' : '?';
+  var params = [];
+  if(API_URL) params.push('api=' + encodeURIComponent(API_URL));
+  var gymName = (STORE.settings && STORE.settings.gymName) || 'SAM GYM';
+  params.push('gym=' + encodeURIComponent(gymName));
+  return params.length ? (base + sep + params.join('&')) : base;
+}
+
+function renderQrStudio(){
+  var baseInput = document.getElementById('intakeBaseUrlInput');
+  if(baseInput) baseInput.value = getDefaultIntakeBaseUrl();
+  var fullUrl = buildIntakeUrl();
+  var previewEl = document.getElementById('qrFullUrlPreview');
+  if(previewEl) previewEl.value = fullUrl;
+
+  var badge = document.getElementById('qrStatusBadge');
+  if(badge){
+    if(fullUrl.indexOf('http') === 0 && API_URL){
+      badge.className = 'badge badge-green';
+      badge.textContent = 'Live & Synced';
+    } else if(!API_URL){
+      badge.className = 'badge badge-amber';
+      badge.textContent = 'API URL Missing';
+    } else {
+      badge.className = 'badge badge-amber';
+      badge.textContent = 'Local Path (Host Online for Phones)';
+    }
+  }
+
+  var box = document.getElementById('qrCodeBox');
+  if(!box) return;
+  box.innerHTML = '';
+  if(typeof QRCode !== 'undefined'){
+    new QRCode(box, { text: fullUrl, width: 150, height: 150, colorDark: '#111827', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  } else {
+    box.innerHTML = '<div style="font-size:11px;color:var(--text-muted);text-align:center">QR library offline</div>';
+  }
+}
+
+function saveIntakeBaseUrl(){
+  var val = document.getElementById('intakeBaseUrlInput').value.trim();
+  if(!val){ localStorage.removeItem(CACHE_KEYS.intakeUrl); }
+  else { localStorage.setItem(CACHE_KEYS.intakeUrl, val); }
+  renderQrStudio();
+  toast('Intake form URL updated','success');
+}
+
+function copyQrUrl(){
+  var val = document.getElementById('qrFullUrlPreview').value;
+  navigator.clipboard.writeText(val).then(function(){
+    toast('Intake link copied','success');
+  }).catch(function(){ prompt('Copy link:', val); });
+}
+
+function openIntakePreview(){
+  window.open(buildIntakeUrl(), '_blank');
+}
+
+function printQrPoster(){
+  var fullUrl = buildIntakeUrl();
+  var gymName = (STORE.settings && STORE.settings.gymName) || 'SAM GYM';
+  var qrImg = document.querySelector('#qrCodeBox img');
+  var qrSrc = qrImg ? qrImg.src : '';
+  var w = window.open('', '_blank', 'width=720,height=900');
+  if(!w){ toast('Allow popups to print the QR poster','warning'); return; }
+  w.document.write('<!DOCTYPE html><html><head><title>' + gymName + ' QR Poster</title>' +
+    '<style>body{font-family:Inter,Arial,sans-serif;text-align:center;padding:48px 32px;color:#111827}' +
+    '.box{border:4px solid #16A34A;border-radius:24px;padding:40px 28px;max-width:520px;margin:0 auto}' +
+    'h1{font-size:32px;margin:0 0 8px;color:#111827}h2{font-size:20px;color:#16A34A;margin:0 0 24px}' +
+    '.qr{margin:20px auto;padding:16px;border:2px solid #E5E7EB;border-radius:16px;display:inline-block}' +
+    '.steps{text-align:left;background:#F9FAFB;padding:18px 22px;border-radius:14px;margin-top:24px;font-size:15px;line-height:1.7}' +
+    '@media print{button{display:none}}</style></head><body>' +
+    '<div class="box">' +
+      '<h1>' + gymName + '</h1>' +
+      '<h2>Scan for Member Intake &amp; Free Diet Plan</h2>' +
+      '<div class="qr">' + (qrSrc ? '<img src="'+qrSrc+'" width="260" height="260">' : '<p>'+fullUrl+'</p>') + '</div>' +
+      '<div class="steps"><strong>How to get your personalized plan:</strong><br>' +
+        '1. Open your phone camera &amp; scan this QR code.<br>' +
+        '2. Enter your Height, Weight, Goal &amp; Veg / Non-Veg preference.<br>' +
+        '3. Get your custom Calorie, Macro &amp; 6-Meal Diet Plan instantly!' +
+      '</div>' +
+      '<div style="margin-top:22px"><button onclick="window.print()" style="padding:10px 22px;font-size:15px;background:#16A34A;color:#fff;border:none;border-radius:8px;cursor:pointer">Print Poster</button></div>' +
+    '</div></body></html>');
+  w.document.close();
+}
+
+function dietPrefBadge(pref){
+  if(pref === 'Veg') return '<span class="badge badge-green"><i class="fas fa-leaf"></i> Veg</span>';
+  if(pref === 'Eggetarian') return '<span class="badge badge-amber"><i class="fas fa-egg"></i> Eggetarian</span>';
+  return '<span class="badge badge-red"><i class="fas fa-drumstick-bite"></i> Non-Veg</span>';
+}
+
+function renderDietProfiles(){
+  var body = document.getElementById('dietProfilesBody');
+  var statsEl = document.getElementById('dietStats');
+  if(!body || !statsEl) return;
+
+  var list = STORE.dietProfiles || [];
+  var pendingCount = list.filter(function(d){ return d.status !== 'Converted'; }).length;
+  var vegCount = list.filter(function(d){ return d.dietPref === 'Veg'; }).length;
+  var nonVegCount = list.filter(function(d){ return d.dietPref === 'Non-Veg'; }).length;
+  var eggCount = list.filter(function(d){ return d.dietPref === 'Eggetarian'; }).length;
+
+  statsEl.innerHTML =
+    '<div class="stat"><div class="stat-icon si-blue"><i class="fas fa-qrcode"></i></div><div class="stat-info"><div class="sv">'+list.length+'</div><div class="sl">Total QR Scans</div></div></div>' +
+    '<div class="stat"><div class="stat-icon si-amber"><i class="fas fa-user-clock"></i></div><div class="stat-info"><div class="sv">'+pendingCount+'</div><div class="sl">Pending Admission</div></div></div>' +
+    '<div class="stat"><div class="stat-icon si-green"><i class="fas fa-leaf"></i></div><div class="stat-info"><div class="sv">'+vegCount+'</div><div class="sl">Pure Veg</div></div></div>' +
+    '<div class="stat"><div class="stat-icon si-red"><i class="fas fa-drumstick-bite"></i></div><div class="stat-info"><div class="sv">'+(nonVegCount + eggCount)+'</div><div class="sl">Non-Veg / Egg</div></div></div>';
+
+  var q = (document.getElementById('dietSearch').value || '').toLowerCase().trim();
+  var pf = document.getElementById('dietPrefFilter').value;
+  var sf = document.getElementById('dietStatusFilter').value;
+
+  var filtered = list.slice().reverse().filter(function(d){
+    if(pf && d.dietPref !== pf) return false;
+    if(sf && (d.status || 'Pending') !== sf) return false;
+    if(q && !(d.name.toLowerCase().includes(q) || String(d.phone).includes(q) || String(d.id).toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if(!filtered.length){
+    body.innerHTML = emptyRow(8, 'No QR intake submissions yet. Print your QR code and let members scan it!');
+    return;
+  }
+
+  body.innerHTML = filtered.map(function(d){
+    var isConv = d.status === 'Converted';
+    var statusHtml = isConv
+      ? '<span class="badge badge-green">Admitted' + (d.memberId ? ' ('+d.memberId+')' : '') + '</span>'
+      : '<span class="badge badge-amber">Pending</span>';
+    return '<tr>' +
+      '<td class="m-id">' + d.id + '</td>' +
+      '<td><div class="m-name">' + d.name + '</div><div class="m-sub">' + d.phone + ' • ' + d.age + 'y ' + d.gender + '</div></td>' +
+      '<td><div><strong>' + d.heightCm + ' cm</strong> / <strong>' + d.weightKg + ' kg</strong></div><div class="m-sub">BMI ' + d.bmi + ' (' + d.bmiCategory + ')</div></td>' +
+      '<td>' + d.goal + '</td>' +
+      '<td>' + dietPrefBadge(d.dietPref) + '</td>' +
+      '<td><div><strong>' + d.targetCalories + ' kcal</strong></div><div class="m-sub">P: ' + d.proteinG + 'g • C: ' + d.carbsG + 'g • F: ' + d.fatG + 'g</div></td>' +
+      '<td>' + statusHtml + '</td>' +
+      '<td class="actions">' +
+        '<button class="btn-icon" title="View Diet Plan" onclick="viewDietProfile(\''+d.id+'\')"><i class="fas fa-utensils"></i></button>' +
+        '<button class="btn-icon" title="Edit Response" onclick="openDietEditModal(\''+d.id+'\')"><i class="fas fa-edit"></i></button>' +
+        '<button class="btn-icon" title="Send Diet on WhatsApp" onclick="sendDietWhatsApp(\''+d.id+'\')" style="color:#16A34A"><i class="fab fa-whatsapp"></i></button>' +
+        (!isConv ? '<button class="btn-icon" title="Admit as Member" onclick="admitFromDiet(\''+d.id+'\')" style="color:#2563EB"><i class="fas fa-user-plus"></i></button>' : '') +
+        '<button class="btn-icon danger" title="Delete" onclick="deleteDietProfileItem(\''+d.id+'\')"><i class="fas fa-trash"></i></button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function parseDietPlanObj(d){
+  if(d.dietPlan && d.dietPlan.meals) return d.dietPlan;
+  try{ return JSON.parse(d.dietPlanJson || '{}'); }catch(e){ return {}; }
+}
+
+function viewDietProfile(id){
+  var d = (STORE.dietProfiles || []).find(function(x){ return x.id === id; });
+  if(!d) return;
+  var plan = parseDietPlanObj(d);
+  var meals = plan.meals || [];
+
+  document.getElementById('viewBody').innerHTML =
+    '<div class="view-profile">' +
+      '<div class="view-avatar">' + initials(d.name) + '</div>' +
+      '<div class="view-name">' + d.name + '</div>' +
+      '<div class="view-meta">' + d.id + ' • ' + dietPrefBadge(d.dietPref) + ' • ' + d.goal + '</div>' +
+    '</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Phone</div><div class="dv">' + d.phone + '</div></div>' +
+      '<div class="detail-item"><div class="dl">Age / Gender</div><div class="dv">' + d.age + ' yrs / ' + d.gender + '</div></div>' +
+      '<div class="detail-item"><div class="dl">Height / Weight</div><div class="dv">' + d.heightCm + ' cm / ' + d.weightKg + ' kg</div></div>' +
+      '<div class="detail-item"><div class="dl">BMI</div><div class="dv">' + d.bmi + ' (' + d.bmiCategory + ')</div></div>' +
+    '</div>' +
+    '<div class="form-section-title">Daily Calorie &amp; Macro Targets</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Calories</div><div class="dv" style="color:var(--primary)">' + d.targetCalories + ' kcal</div></div>' +
+      '<div class="detail-item"><div class="dl">Protein</div><div class="dv">' + d.proteinG + ' g</div></div>' +
+      '<div class="detail-item"><div class="dl">Carbs</div><div class="dv">' + d.carbsG + ' g</div></div>' +
+      '<div class="detail-item"><div class="dl">Fats</div><div class="dv">' + d.fatG + ' g</div></div>' +
+    '</div>' +
+    (d.allergies ? '<div class="form-section-title">Allergies / Notes</div><div style="font-size:13px;background:#FEF3C7;padding:10px;border-radius:8px">' + d.allergies + '</div>' : '') +
+    '<div class="form-section-title">Generated 6-Meal Diet Plan</div>' +
+    '<div class="history-list">' +
+      (meals.length ? meals.map(function(m){
+        return '<div class="history-item" style="align-items:flex-start"><div class="hi-left"><span class="hi-title">' + m.name + ' <span style="font-weight:400;color:var(--text-muted)">(' + m.time + ')</span></span><span class="hi-sub" style="white-space:normal">' + m.items + '</span></div></div>';
+      }).join('') : '<div class="reminder-empty">No meal details recorded</div>') +
+    '</div>' +
+    '<div class="modal-foot" style="padding:16px 0 0;border-top:1px solid var(--border-light);margin-top:16px">' +
+      '<button class="btn" onclick="closeModal(\'viewModal\')">Close</button>' +
+      '<button class="btn" onclick="closeModal(\'viewModal\');openDietEditModal(\''+d.id+'\')"><i class="fas fa-edit"></i> Edit</button>' +
+      (d.status !== 'Converted' ? '<button class="btn" onclick="closeModal(\'viewModal\');admitFromDiet(\''+d.id+'\')"><i class="fas fa-user-plus"></i> Admit Member</button>' : '') +
+      '<button class="btn btn-primary" onclick="sendDietWhatsApp(\''+d.id+'\')"><i class="fab fa-whatsapp"></i> Send on WhatsApp</button>' +
+    '</div>';
+  openModal('viewModal');
+}
+
+function sendDietWhatsApp(id){
+  var d = (STORE.dietProfiles || []).find(function(x){ return x.id === id; });
+  if(!d) return;
+  var plan = parseDietPlanObj(d);
+  var gymName = (STORE.settings && STORE.settings.gymName) || 'SAM GYM';
+  var cc = (STORE.settings && STORE.settings.countryCode) || '91';
+  var cleanPhone = String(d.phone).replace(/\D/g, '');
+  if(cleanPhone.length === 10) cleanPhone = cc + cleanPhone;
+
+  var lines = [
+    'Hello ' + d.name + '! Here is your personalized *' + gymName + '* Diet Plan:',
+    '',
+    '*Goal:* ' + d.goal + ' (' + d.dietPref + ')',
+    '*BMI:* ' + d.bmi + ' (' + d.bmiCategory + ')',
+    '*Daily Target:* ' + d.targetCalories + ' kcal | Protein: ' + d.proteinG + 'g | Carbs: ' + d.carbsG + 'g | Fats: ' + d.fatG + 'g',
+    ''
+  ];
+  (plan.meals || []).forEach(function(m){
+    lines.push('*' + m.name + ' (' + m.time + '):* ' + m.items);
+  });
+  lines.push('', 'Stay consistent! - *' + gymName + '*');
+
+  window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+}
+
+function admitFromDiet(id){
+  var d = (STORE.dietProfiles || []).find(function(x){ return x.id === id; });
+  if(!d) return;
+  _admittingDietId = id;
+  openMemberModal();
+  document.getElementById('mName').value = d.name || '';
+  document.getElementById('mPhone').value = d.phone || '';
+  document.getElementById('mGender').value = d.gender || 'Male';
+  document.getElementById('mNotes').value =
+    'QR Intake (' + d.id + ') | Height: ' + d.heightCm + 'cm, Weight: ' + d.weightKg + 'kg, BMI: ' + d.bmi +
+    ' | Goal: ' + d.goal + ' | Diet: ' + d.dietPref + (d.allergies ? ' | Notes: ' + d.allergies : '');
+  toast('Details pre-filled from QR intake','info','Select a membership plan & save to admit.');
+}
+
+function deleteDietProfileItem(id){
+  confirmAction('Delete Diet Profile', 'Remove this QR intake record (' + id + ')?', function(){
+    apiCallWithFallback('deleteDietProfile', { id: id })
+      .then(function(){
+        STORE.dietProfiles = (STORE.dietProfiles || []).filter(function(x){ return x.id !== id; });
+        saveToCache();
+        toast('Diet profile deleted','success');
+        renderDietProfiles();
+      })
+      .catch(function(err){ toast('Failed to delete','error',err.message); });
+  });
+}
+
+function syncDietResponses(){
+  if(!API_URL){ toast('Configure Google Sheets URL in Settings first','warning'); return; }
+  var btn = document.getElementById('syncDietBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...'; }
+  apiCall('getDietProfiles')
+    .then(function(res){
+      STORE.dietProfiles = res.data || [];
+      saveToCache();
+      renderDietProfiles();
+      toast('Form responses synced','success', STORE.dietProfiles.length + ' record(s) loaded');
+    })
+    .catch(function(err){ toast('Sync failed','error', err.message); })
+    .finally(function(){ if(btn){ btn.disabled = false; btn.innerHTML = '<i class="fas fa-sync"></i> Sync Form Responses'; } });
+}
+
+function buildDietPlanClient(p){
+  var s = p.gender === 'Female' ? -161 : 5;
+  var bmr = (10 * p.weightKg) + (6.25 * p.heightCm) - (5 * p.age) + s;
+  var multMap = { sedentary: 1.2, light: 1.375, moderate: 1.55, very: 1.725 };
+  var tdee = bmr * (multMap[p.activity] || 1.55);
+  var cal = tdee;
+  if(p.goal === 'Fat Loss') cal = tdee - 450;
+  else if(p.goal === 'Muscle Gain') cal = tdee + 350;
+  else if(p.goal === 'Strength') cal = tdee + 200;
+  cal = Math.max(p.gender === 'Female' ? 1250 : 1500, Math.round(cal / 10) * 10);
+
+  var proPerKg = (p.goal === 'Muscle Gain' || p.goal === 'Fat Loss') ? 1.8 : 1.5;
+  var proteinG = Math.round(p.weightKg * proPerKg);
+  var fatG = Math.round((cal * 0.25) / 9);
+  var carbsG = Math.max(60, Math.round((cal - (proteinG * 4) - (fatG * 9)) / 4));
+  var isLoss = p.goal === 'Fat Loss';
+  var isGain = p.goal === 'Muscle Gain' || p.goal === 'Strength';
+  var carbPortion = isLoss ? 'Moderate portion (1-2 rotis or 1 cup rice)' : (isGain ? 'Generous portion (2-3 rotis or 1.5 cups rice)' : 'Balanced portion (2 rotis or 1 cup rice)');
+
+  var meals = [{ name:'Early Morning', time:'6:30 - 7:00 AM', icon:'fa-sun', items:'1 glass lukewarm water with lemon + 5 soaked almonds + 2 walnuts.' + (isLoss ? ' (Optional: 1 cup green tea / black coffee).' : '') }];
+  if(p.dietPref === 'Veg'){
+    meals.push({ name:'Breakfast', time:'8:00 - 9:00 AM', icon:'fa-mug-hot', items: isLoss ? '2 Moong Dal Chillas with mint chutney + 100g low-fat paneer bhurji OR 1 bowl vegetable oats.' : '1 large bowl masala oats/daliya with 250ml milk + 100g paneer bhurji + 1 banana + 1 tbsp peanut butter.' });
+    meals.push({ name:'Mid-Morning Snack', time:'11:00 - 11:30 AM', icon:'fa-apple-whole', items:'1 seasonal fruit (apple / papaya / guava) + 1 cup roasted chana or buttermilk (chaas).' });
+    meals.push({ name:'Lunch', time:'1:30 - 2:30 PM', icon:'fa-bowl-rice', items: carbPortion + ' + 1 large bowl thick dal/rajma/chole + 100g paneer or soya chunks sabzi + 1 bowl curd + salad.' });
+    meals.push({ name:'Pre / Post-Workout', time:'5:00 - 7:00 PM', icon:'fa-bolt', items:'Pre: 1 banana + black coffee. Post: 1 scoop whey/plant protein OR 50g boiled soya chunks / 150g paneer + sprouts.' });
+    meals.push({ name:'Dinner', time:'8:30 - 9:30 PM', icon:'fa-moon', items: isLoss ? '150g grilled/tandoori paneer or tofu + stir-fried veggies + 1 bowl clear soup/dal.' : '2 multigrain rotis + 150g paneer/soya curry + green vegetable + 1 bowl salad.' });
+  } else if(p.dietPref === 'Eggetarian'){
+    meals.push({ name:'Breakfast', time:'8:00 - 9:00 AM', icon:'fa-mug-hot', items: isLoss ? '4 egg whites + 1 whole egg omelette with veggies + 2 multigrain toast.' : '4 whole eggs omelette + 2-3 brown bread toast + 1 banana + 1 glass milk.' });
+    meals.push({ name:'Mid-Morning Snack', time:'11:00 - 11:30 AM', icon:'fa-apple-whole', items:'1 seasonal fruit + 1 handful roasted makhana or chana + green tea.' });
+    meals.push({ name:'Lunch', time:'1:30 - 2:30 PM', icon:'fa-bowl-rice', items: carbPortion + ' + 1 bowl dal + 100g paneer/soya or 3 boiled egg whites curry + 1 bowl curd + salad.' });
+    meals.push({ name:'Pre / Post-Workout', time:'5:00 - 7:00 PM', icon:'fa-bolt', items:'Pre: 1 banana / sweet potato + black coffee. Post: 5 boiled egg whites (or 1 scoop whey) + 1 fruit.' });
+    meals.push({ name:'Dinner', time:'8:30 - 9:30 PM', icon:'fa-moon', items: isLoss ? '4 egg white bhurji / 120g grilled paneer + sauteed veggies + 1 bowl soup.' : '2 multigrain rotis + 3-4 egg curry or 150g paneer bhurji + green sabzi + salad.' });
+  } else {
+    meals.push({ name:'Breakfast', time:'8:00 - 9:00 AM', icon:'fa-mug-hot', items: isLoss ? '4 egg whites + 1 whole egg scramble + 1 bowl oats in water/skimmed milk.' : '4 whole eggs omelette + 1 bowl oats with milk, banana & 1 tbsp peanut butter.' });
+    meals.push({ name:'Mid-Morning Snack', time:'11:00 - 11:30 AM', icon:'fa-apple-whole', items:'1 apple/orange/papaya + 10 almonds or 1 cup buttermilk.' });
+    meals.push({ name:'Lunch', time:'1:30 - 2:30 PM', icon:'fa-bowl-rice', items: carbPortion + ' + 150g grilled/curry chicken breast or fish + 1 bowl dal + fresh salad + curd.' });
+    meals.push({ name:'Pre / Post-Workout', time:'5:00 - 7:00 PM', icon:'fa-bolt', items:'Pre: 1 banana + black coffee. Post: 1 scoop whey protein OR 5 boiled egg whites / 120g boiled chicken breast.' });
+    meals.push({ name:'Dinner', time:'8:30 - 9:30 PM', icon:'fa-moon', items: isLoss ? '150-180g grilled chicken breast or fish + steamed veggies + 1 bowl clear soup.' : '2 rotis or 1 cup rice + 180g chicken/fish curry + green veggies + salad.' });
+  }
+  var waterL = Math.max(2.5, Math.round(p.weightKg * 0.04 * 10) / 10);
+  return { targetCalories: cal, proteinG: proteinG, carbsG: carbsG, fatG: fatG, waterText: waterL + ' - ' + (waterL + 0.5).toFixed(1) + ' Liters / day', meals: meals };
+}
+
+function openDietEditModal(id){
+  var d = (STORE.dietProfiles || []).find(function(x){ return x.id === id; });
+  if(!d) return;
+  document.getElementById('dpId').value = d.id;
+  document.getElementById('dpName').value = d.name || '';
+  document.getElementById('dpPhone').value = d.phone || '';
+  document.getElementById('dpAge').value = d.age || 25;
+  document.getElementById('dpGender').value = d.gender || 'Male';
+  document.getElementById('dpHeight').value = d.heightCm || 170;
+  document.getElementById('dpWeight').value = d.weightKg || 65;
+  document.getElementById('dpActivity').value = d.activity || 'moderate';
+  document.getElementById('dpGoal').value = d.goal || 'Fat Loss';
+  document.getElementById('dpDietPref').value = d.dietPref || 'Veg';
+  document.getElementById('dpStatus').value = d.status || 'Pending';
+  document.getElementById('dpAllergies').value = d.allergies || '';
+  openModal('dietEditModal');
+}
+
+function saveDietEdit(e){
+  e.preventDefault();
+  if(_saving) return;
+  _saving = true;
+  setSaveBtnLoading('saveDietEditBtn');
+
+  var id = document.getElementById('dpId').value;
+  var heightCm = parseFloat(document.getElementById('dpHeight').value) || 170;
+  var weightKg = parseFloat(document.getElementById('dpWeight').value) || 65;
+  var age = parseInt(document.getElementById('dpAge').value, 10) || 25;
+  var gender = document.getElementById('dpGender').value;
+  var activity = document.getElementById('dpActivity').value;
+  var goal = document.getElementById('dpGoal').value;
+  var dietPref = document.getElementById('dpDietPref').value;
+
+  var hm = heightCm / 100;
+  var bmi = Math.round((weightKg / (hm * hm)) * 10) / 10;
+  var bmiCategory = bmi < 18.5 ? 'Underweight' : (bmi < 25 ? 'Normal' : (bmi < 30 ? 'Overweight' : 'Obese'));
+
+  var plan = buildDietPlanClient({ age: age, gender: gender, heightCm: heightCm, weightKg: weightKg, activity: activity, goal: goal, dietPref: dietPref });
+  var updated = {
+    id: id,
+    name: document.getElementById('dpName').value.trim(),
+    phone: document.getElementById('dpPhone').value.trim(),
+    age: age,
+    gender: gender,
+    heightCm: heightCm,
+    weightKg: weightKg,
+    bmi: bmi,
+    bmiCategory: bmiCategory,
+    activity: activity,
+    goal: goal,
+    dietPref: dietPref,
+    status: document.getElementById('dpStatus').value,
+    allergies: document.getElementById('dpAllergies').value.trim(),
+    targetCalories: plan.targetCalories,
+    proteinG: plan.proteinG,
+    carbsG: plan.carbsG,
+    fatG: plan.fatG,
+    dietPlanJson: JSON.stringify(plan)
+  };
+
+  apiCallWithFallback('updateDietProfile', updated)
+    .then(function(){
+      var idx = STORE.dietProfiles.findIndex(function(x){ return x.id === id; });
+      if(idx > -1) STORE.dietProfiles[idx] = Object.assign({}, STORE.dietProfiles[idx], updated);
+      saveToCache();
+      toast('Response & diet plan updated','success');
+      closeModal('dietEditModal');
+      renderDietProfiles();
+    })
+    .catch(function(err){ toast('Failed to update','error', err.message); })
+    .finally(function(){ _saving = false; resetSaveBtn('saveDietEditBtn', '<i class="fas fa-save"></i> Save &amp; Recalculate Diet'); });
+}
+</script>
+</body>
+</html>
